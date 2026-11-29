@@ -12,13 +12,13 @@ const next=root.querySelector('[data-carousel="next"]');
 const play=root.querySelector('[data-carousel="play"]');
 const slides=[
   {
-    "title": "Cinderelli / Subiefest",
-    "href": "/2024-wrx-cinderelli-e70.html",
-    "alt": "Cinderelli, the orange 2024 WRX, with the hood open at Subiefest 2025",
-    "src": "/assets/builds/cinderelli-subiefest-front.webp",
-    "set": "/assets/builds/cinderelli-subiefest-front-400.webp 400w, /assets/builds/cinderelli-subiefest-front-720.webp 720w, /assets/builds/cinderelli-subiefest-front.webp 1200w",
-    "width": 1200,
-    "height": 951
+    "title": "James / WRX on track",
+    "href": "/james-2024-wrx-build.html",
+    "alt": "James’s blue 2024 WRX, number 27, on track at MotorSport Ranch",
+    "src": "/assets/builds/james-wrx-msr-track.webp",
+    "set": "/assets/builds/james-wrx-msr-track-400.webp 400w, /assets/builds/james-wrx-msr-track.webp 720w",
+    "width": 720,
+    "height": 480
   },
   {
     "title": "Lucas / Emtron STI",
@@ -30,29 +30,39 @@ const slides=[
     "height": 900
   },
   {
-    "title": "James / WRX on track",
-    "href": "/james-2024-wrx-build.html",
-    "alt": "James’s blue 2024 WRX, number 27, on track at MotorSport Ranch",
-    "src": "/assets/builds/james-wrx-msr-track.webp",
-    "set": "/assets/builds/james-wrx-msr-track-400.webp 400w, /assets/builds/james-wrx-msr-track.webp 720w",
-    "width": 720,
-    "height": 480
-  },
-  {
-    "title": "Thomas / HKS turbo GR86",
-    "href": "/thomas-2024-gr86-hks-turbo.html",
-    "alt": "Thomas’s white GR86 with gold wheels",
-    "src": "/assets/builds/thomas-gr86-hks-front.webp",
-    "set": "/assets/builds/thomas-gr86-hks-front-400.webp 400w, /assets/builds/thomas-gr86-hks-front-720.webp 720w, /assets/builds/thomas-gr86-hks-front.webp 1200w",
+    "title": "Cinderelli / Under the hood",
+    "href": "/2024-wrx-cinderelli-e70.html",
+    "alt": "Engine bay of Cinderelli’s orange 2024 WRX at Subiefest 2025",
+    "src": "/assets/builds/cinderelli-subiefest-engine.webp",
+    "set": "/assets/builds/cinderelli-subiefest-engine-400.webp 400w, /assets/builds/cinderelli-subiefest-engine-720.webp 720w, /assets/builds/cinderelli-subiefest-engine.webp 1200w",
     "width": 1200,
-    "height": 802
+    "height": 800
   },
   {
-    "title": "Keith / STI workshop development",
+    "title": "Keith / Emtron dyno test",
     "href": "/keith-2015-sti.html",
-    "alt": "Keith’s white 2015 STI with its hood open in the AWD Tuning workshop",
-    "src": "/assets/builds/keith-2015-sti-workshop-front.webp",
-    "set": "/assets/builds/keith-2015-sti-workshop-front-400.webp 400w, /assets/builds/keith-2015-sti-workshop-front-720.webp 720w, /assets/builds/keith-2015-sti-workshop-front.webp 1200w",
+    "alt": "Keith’s white STI during an Emtron dyno test",
+    "src": "/assets/builds/keith-sti-emtron-test-private.webp",
+    "set": "/assets/builds/keith-sti-emtron-test-private.webp 1280w",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "title": "Thomas / HKS turbo engine bay",
+    "href": "/thomas-2024-gr86-hks-turbo.html",
+    "alt": "HKS turbocharger pipework and red intake filter in Thomas’s GR86",
+    "src": "/assets/builds/thomas-gr86-hks-engine.webp",
+    "set": "/assets/builds/thomas-gr86-hks-engine-400.webp 400w, /assets/builds/thomas-gr86-hks-engine.webp 668w",
+    "width": 668,
+    "height": 1000,
+    "position": "center 65%"
+  },
+  {
+    "title": "Keith / STI engine bay",
+    "href": "/keith-2015-sti.html",
+    "alt": "The red intake manifold and complete engine bay in Keith’s white STI",
+    "src": "/assets/builds/keith-2015-sti-workshop-engine.webp",
+    "set": "/assets/builds/keith-2015-sti-workshop-engine-400.webp 400w, /assets/builds/keith-2015-sti-workshop-engine-720.webp 720w, /assets/builds/keith-2015-sti-workshop-engine.webp 1200w",
     "width": 1200,
     "height": 800
   },
@@ -66,6 +76,63 @@ const slides=[
     "height": 1600
   },
   {
+    "title": "Cinderelli / Evening portrait",
+    "href": "/2024-wrx-cinderelli-e70.html",
+    "alt": "Cinderelli’s orange WRX parked at sunset",
+    "src": "/assets/builds/cinderelli-evening-side.webp",
+    "set": "/assets/builds/cinderelli-evening-side-400.webp 400w, /assets/builds/cinderelli-evening-side-720.webp 720w, /assets/builds/cinderelli-evening-side.webp 1200w",
+    "width": 1200,
+    "height": 900,
+    "position": "center 70%"
+  },
+  {
+    "title": "STI / Dyno session archive",
+    "href": "/media.html",
+    "alt": "A grey STI during an archived AWD Tuning dyno session",
+    "src": "/assets/builds/sti-dyno-archive.webp",
+    "set": "/assets/builds/sti-dyno-archive-400.webp 400w, /assets/builds/sti-dyno-archive-720.webp 720w, /assets/builds/sti-dyno-archive.webp 1200w",
+    "width": 1200,
+    "height": 1600,
+    "position": "center 68%"
+  },
+  {
+    "title": "Mary / Q60 Red Sport",
+    "href": "/mary-2018-infiniti-q60-red-sport.html",
+    "alt": "Mary’s white Q60 Red Sport with HRE wheels",
+    "src": "/assets/builds/mary-q60-front-hre.webp",
+    "set": "/assets/builds/mary-q60-front-hre-400.webp 400w, /assets/builds/mary-q60-front-hre-720.webp 720w, /assets/builds/mary-q60-front-hre.webp 1200w",
+    "width": 1200,
+    "height": 675
+  },
+  {
+    "title": "Keith / STI at Import Face-Off",
+    "href": "/keith-2015-sti.html",
+    "alt": "Keith’s white STI in the Import Face-Off paddock",
+    "src": "/assets/builds/keith-sti-ifo-front.webp",
+    "set": "/assets/builds/keith-sti-ifo-front-400.webp 400w, /assets/builds/keith-sti-ifo-front-720.webp 720w, /assets/builds/keith-sti-ifo-front.webp 1095w",
+    "width": 1095,
+    "height": 1000
+  },
+  {
+    "title": "Thomas / HKS turbo GR86",
+    "href": "/thomas-2024-gr86-hks-turbo.html",
+    "alt": "Thomas’s white GR86 with gold wheels",
+    "src": "/assets/builds/thomas-gr86-hks-front.webp",
+    "set": "/assets/builds/thomas-gr86-hks-front-400.webp 400w, /assets/builds/thomas-gr86-hks-front-720.webp 720w, /assets/builds/thomas-gr86-hks-front.webp 1200w",
+    "width": 1200,
+    "height": 802
+  },
+  {
+    "title": "Cinderelli / Rear three-quarter",
+    "href": "/2024-wrx-cinderelli-e70.html",
+    "alt": "Rear three-quarter view of Cinderelli’s orange WRX at sunset",
+    "src": "/assets/builds/cinderelli-evening-rear.webp",
+    "set": "/assets/builds/cinderelli-evening-rear-400.webp 400w, /assets/builds/cinderelli-evening-rear-720.webp 720w, /assets/builds/cinderelli-evening-rear.webp 1200w",
+    "width": 1200,
+    "height": 900,
+    "position": "center 65%"
+  },
+  {
     "title": "Juan / Haltech STI",
     "href": "/juan-2013-sti-haltech-build.html",
     "alt": "Juan’s finished dark grey 2013 STI parked outside AWD Tuning",
@@ -73,52 +140,6 @@ const slides=[
     "set": "/assets/builds/juan-sti-finished-exterior.webp 1280w",
     "width": 1280,
     "height": 720
-  },
-  {
-    "title": "Keith / STI at sunset",
-    "href": "/keith-2015-sti.html",
-    "alt": "Side view of Keith’s white STI against a sunset sky",
-    "src": "/assets/builds/keith-2015-sti-sunset-side.webp",
-    "set": "/assets/builds/keith-2015-sti-sunset-side-400.webp 400w, /assets/builds/keith-2015-sti-sunset-side-720.webp 720w, /assets/builds/keith-2015-sti-sunset-side.webp 1200w",
-    "width": 1200,
-    "height": 800
-  },
-  {
-    "title": "Lucas / Emtron engine bay",
-    "href": "/lucas-2018-sti-emtron.html",
-    "alt": "Engine bay of Lucas’s grey 2018 STI in the AWD Tuning workshop",
-    "src": "/assets/builds/lucas-2018-sti-engine-bay.webp",
-    "set": "/assets/builds/lucas-2018-sti-engine-bay-400.webp 400w, /assets/builds/lucas-2018-sti-engine-bay-720.webp 720w, /assets/builds/lucas-2018-sti-engine-bay.webp 750w",
-    "width": 750,
-    "height": 1000,
-    "position": "center 42%"
-  },
-  {
-    "title": "Thomas / Haltech STI build",
-    "href": "/thomas-2004-sti-haltech-build.html",
-    "alt": "Thomas’s blue 2004 STI showing its front intercooler and engine during the 2024 build",
-    "src": "/assets/builds/thomas-2004-sti-front-2024.webp",
-    "set": "/assets/builds/thomas-2004-sti-front-2024-400.webp 400w, /assets/builds/thomas-2004-sti-front-2024-720.webp 720w, /assets/builds/thomas-2004-sti-front-2024.webp 1200w",
-    "width": 1200,
-    "height": 900
-  },
-  {
-    "title": "Jaycee / Focus RS workshop build",
-    "href": "/jaycee-2017-focus-rs-build.html",
-    "alt": "Jaycee’s grey 2017 Focus RS with its hood open during its AWD Tuning workshop build",
-    "src": "/assets/builds/jaycee-2017-focus-rs-awd.jpg",
-    "set": "/assets/builds/jaycee-2017-focus-rs-awd-400.webp 400w, /assets/builds/jaycee-2017-focus-rs-awd.jpg 720w",
-    "width": 720,
-    "height": 540
-  },
-  {
-    "title": "Cinderelli / Under the hood",
-    "href": "/2024-wrx-cinderelli-e70.html",
-    "alt": "Engine bay of Cinderelli’s orange 2024 WRX at Subiefest 2025",
-    "src": "/assets/builds/cinderelli-subiefest-engine.webp",
-    "set": "/assets/builds/cinderelli-subiefest-engine-400.webp 400w, /assets/builds/cinderelli-subiefest-engine-720.webp 720w, /assets/builds/cinderelli-subiefest-engine.webp 1200w",
-    "width": 1200,
-    "height": 800
   }
 ];
 let index=0,playing=false,busy=false,visible=true,timer;

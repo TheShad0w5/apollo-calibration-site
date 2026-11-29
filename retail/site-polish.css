@@ -278,3 +278,6 @@ body.tbk-brand :is(.dyno-sheet-display,.build-dyno-display,.record-image,.chris-
 .tbk-brand .prep-next .button{flex-shrink:0;white-space:normal;text-align:center;min-height:48px}
 .tbk-brand .prep-quickstart :is(a,button):focus-visible{outline:3px solid #ffaf73;outline-offset:4px}
 @media(max-width:700px){.tbk-brand .prep-heading,.tbk-brand .prep-next{flex-direction:column;gap:1rem}.tbk-brand .prep-start-grid{grid-template-columns:minmax(0,1fr)}.tbk-brand .prep-next .button{width:100%}}
+
+/* A clear purchase route beside inquiry forms. */
+.inquiry-purchase-path{padding:24px;border:1px solid #536176;border-left:4px solid #ef9b55;border-radius:10px;background:#172333;margin:0 0 28px;grid-column:1/-1}.inquiry-purchase-path>strong{font-size:1.25rem}.inquiry-purchase-path p{max-width:68ch;margin:12px 0}.inquiry-purchase-path .button{display:inline-block}.inquiry-purchase-path .purchase-invoice-note{font-size:.9rem;color:#c8d1df}

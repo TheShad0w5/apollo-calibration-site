@@ -18,7 +18,7 @@ function result(v){
   if(v.fuel==='flex')params.set('plan','boosted-flex');
   return {
    title:'EcuTek '+generation.toUpperCase()+' setup review',
-   body:'Naturally aspirated calibration is $400, boosted single-fuel starts at $500, and boosted flex-fuel starts at $750. Choose your package and send your setup to Keith for a quote.',
+   body:'Naturally aspirated calibration is $400, boosted single-fuel starts at $600, and boosted flex-fuel starts at $750. Choose your package and send your setup to Keith for a quote.',
    href:'https://tbk-store-production.keith-787.workers.dev/ecutek?'+params,
    cta:'Choose an EcuTek package',
    guide:ecutekGuide
@@ -29,13 +29,13 @@ function result(v){
   return {title:'Request a setup review.',body:'Send the exact year, engine, tuning device and what you need so Keith can confirm compatibility and scope.',href:projectUrl(v),cta:'Send setup details',guide};
  }
  if(v.job==='project'||v.platform==='other'||v.fuel==='unsure')return {title:'Start with a project review.',body:'This needs a little more detail before choosing a paid service. Your selections carry into the inquiry for you to check. Add the exact year and model, ECU or tuning tool, parts list, fuel and what you want the car to do.',href:projectUrl(v),cta:'Send project details',guide};
- if(v.job==='base')return {title:'Base map · $50',body:'A starting calibration for an approved setup, not a finished tune or clearance for full-load driving. Confirm the hardware and intended use before ordering.',href:'/checkout?service=base-map#setup',cta:'Continue with $50 base map',guide};
+ if(v.job==='base')return {title:'Base map · $50',body:'A starting calibration for an approved setup, not a finished tune or clearance for full-load driving. Confirm the hardware and intended use before ordering.',href:'/checkout?service=base-map#setup',cta:'Buy $50 base map',guide};
  const key=v.platform+'-'+v.fuel+(v.job==='retune'?'-retune':'');
  const title=(v.platform==='ap'?'Accessport':'Standalone')+' '+(v.fuel==='flex'?'flex-fuel':'single-fuel')+(v.job==='retune'?' retune':' tune')+' · $'+prices[key];
  let body='This is the service to review for your setup. Hardware, licenses and mechanical readiness still need to be confirmed before tuning.';
  if(v.job==='retune')body+=' Retunes are for an existing Keith calibration; include your previous order and what changed.';
  if(v.fuel==='flex')body+=' Flex fuel requires compatible ECU support, ethanol measurement and a suitable fuel system. The service does not include that hardware.';
- return {title,body,href:'/checkout?service='+key+'#setup',cta:'Continue with $'+prices[key]+' '+(v.job==='retune'?'retune':'tune'),guide};
+ return {title,body,href:'/checkout?service='+key+'#setup',cta:'Buy $'+prices[key]+' '+(v.job==='retune'?'retune':'tune'),guide};
 }
 form.addEventListener('submit',function(e){
  e.preventDefault();if(!form.reportValidity())return;

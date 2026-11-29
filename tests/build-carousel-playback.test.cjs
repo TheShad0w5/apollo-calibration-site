@@ -37,7 +37,7 @@ function setup(){
 test('no unsolicited playback or image loading; curated assets and destinations exist',()=>{
   const h=setup();assert.equal(h.loads,0);assert.equal(h.timers.size,0);
   assert.equal(h.elements['.build-carousel-controls'].hidden,false);
-  assert.equal(slides.length,12);
+  assert.equal(slides.length,14);
   assert.equal(new Set(slides.map(s=>s.href)).size,9);
   assert.equal(new Set(slides.map(s=>s.src)).size,slides.length);
   for(const slide of slides){
@@ -51,9 +51,9 @@ test('Play advances with pointer inside the carousel and focus still on Play',as
   const h=setup();h.hover();h.focusPlay();await h.click('play');
   assert.equal(h.timers.size,1);
   assert.equal(h.elements['[data-carousel="play"]'].textContent,'Pause slideshow');
-  await h.tick();assert.equal(h.elements['.build-carousel-count'].textContent,'2 / 12');
+  await h.tick();assert.equal(h.elements['.build-carousel-count'].textContent,'2 / 14');
   assert.equal(h.elements['figcaption a'].href,'/lucas-2018-sti-emtron.html');
-  await h.tick();assert.equal(h.elements['.build-carousel-count'].textContent,'3 / 12');
+  await h.tick();assert.equal(h.elements['.build-carousel-count'].textContent,'3 / 14');
   assert.equal(h.document.activeElement,h.elements['[data-carousel="play"]']);
   await h.click('play');assert.equal(h.timers.size,0);
 });
@@ -74,11 +74,11 @@ test('returning focus to Pause does not restart playback when it is clicked',asy
 });
 
 test('manual controls wrap, stop playback and apply the selected crop',async()=>{
-  const h=setup();await h.click('previous');assert.equal(h.elements['.build-carousel-count'].textContent,'12 / 12');
-  await h.click('next');assert.equal(h.elements['.build-carousel-count'].textContent,'1 / 12');
+  const h=setup();await h.click('previous');assert.equal(h.elements['.build-carousel-count'].textContent,'14 / 14');
+  await h.click('next');assert.equal(h.elements['.build-carousel-count'].textContent,'1 / 14');
   for(let i=0;i<8;i++)await h.click('next');
-  assert.equal(h.elements['.build-carousel-count'].textContent,'9 / 12');
-  assert.equal(h.elements.picture.image.style.objectPosition,'center 42%');
+  assert.equal(h.elements['.build-carousel-count'].textContent,'9 / 14');
+  assert.equal(h.elements.picture.image.style.objectPosition,'center 68%');
   await h.click('play');await h.click('next');assert.equal(h.timers.size,0);
 });
 
@@ -94,9 +94,11 @@ test('hidden tab, offscreen carousel and motion preference stop unnecessary time
 test('failed photos retain the current slide and restore usable controls',async()=>{
   const h=setup();await h.click('next');const caption=h.elements['figcaption a'].href;
   h.failImages();await h.click('play');await h.tick();
-  assert.equal(h.elements['.build-carousel-count'].textContent,'2 / 12');
+  assert.equal(h.elements['.build-carousel-count'].textContent,'2 / 14');
   assert.equal(h.elements['figcaption a'].href,caption);
   assert.match(h.elements['.build-carousel-status'].textContent,/could not load/);
   assert.equal(h.elements['[data-carousel="next"]'].disabled,false);
   assert.equal(h.timers.size,0);
 });
+
+ test('rejected unfinished shots and interiors cannot return to the hero slideshow',()=>{for(const slide of slides)assert(!/thomas-2004-sti-front-2024|jaycee-2017-focus-rs-awd|cockpit|interior|rocket-bunny-brz-front|thomas-sti-finished-dyno/.test(slide.src));});
