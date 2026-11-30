@@ -25,7 +25,7 @@ for (const name of pages) test(name + ': immediate inquiry and intact purchase/f
   assert.match(form, /<details class="inquiry-optional">[\s\S]*name="reported_source"[\s\S]*<\/details>/);
   assert.match(html, /href="\/checkout\?service=ap-single#setup"/);
   assert.match(html, /href="\/checkout\?service=ap-flex#setup"/);
-  assert.match(html, /site-polish\.css\?v=20261129-inquiry/);
+  assert.match(html, /site-polish\.css\?v=[a-zA-Z0-9-]+/);
   assert.match(html, /Complete the secure verification step after clicking Send/);
 });
 

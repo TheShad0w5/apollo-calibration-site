@@ -299,3 +299,23 @@ body.ad-inquiry-page .quick-inquiry .inquiry-optional label { margin: .5rem 0 0;
   body.ad-inquiry-page .quick-inquiry .quick-inquiry-links { margin-bottom: 0; }
   body.ad-inquiry-page .quick-inquiry button[type="submit"] { width: 100%; min-height: 52px; white-space: normal; }
 }
+
+/* Experience and process details beside Subaru offers. */
+.tbk-brand .tuning-trust{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;list-style:none;padding:0;margin:1.25rem 0;font-size:1rem;line-height:1.5}
+.tbk-brand .tuning-trust li{border-left:2px solid var(--accent);padding-left:.65rem}
+.tbk-brand .tuning-trust a{color:inherit;text-underline-offset:4px}
+.tbk-brand .subaru-hero-proof .proof-context{font-size:.875rem;line-height:1.5;color:#c8d1df}
+.tbk-brand .order-turnaround{grid-column:1/-1;font-size:1rem;line-height:1.65;padding:1rem 1.25rem;border-left:3px solid var(--accent);background:#142132;margin:1.5rem 0 0}
+.tbk-brand .tuner-compare-note{box-sizing:border-box;width:88%;max-width:1200px;margin:0 auto 2rem;padding:1.5rem;border:1px solid var(--line);border-radius:8px;background:#142132;font-size:1rem;line-height:1.65}
+.tbk-brand .tuner-compare-note strong{font-size:1.25rem}.tbk-brand .tuner-compare-note p{margin:.5rem 0}.tbk-brand .tuner-compare-note a{display:inline-flex;align-items:center;min-height:44px}
+.tbk-brand .etuner-guide .hero h1{max-width:20ch;font-size:clamp(2.4rem,6vw,5rem)}
+.tbk-brand .etuner-guide .editorial p{max-width:75ch;line-height:1.75}
+.tbk-brand .etuner-guide .guide-byline{font-size:1rem}
+.tbk-brand .tuner-comparison-table{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:1.5rem 0}
+.tbk-brand .tuner-comparison-table table{border-collapse:collapse;min-width:660px;width:100%;font-size:1rem;line-height:1.6}
+.tbk-brand .tuner-comparison-table :is(th,td){padding:1rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.tbk-brand .tuner-comparison-table thead{background:#1b2c40}.tbk-brand .tuner-comparison-table tbody th{width:20%}
+.tbk-brand .guide-evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin:1.5rem 0}
+.tbk-brand .guide-evidence-grid article{padding:1.5rem;border:1px solid var(--line);border-radius:8px;background:#142132;min-width:0}
+.tbk-brand .guide-evidence-grid h3{font-size:1.5rem}.tbk-brand .guide-evidence-grid a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:700px){.tbk-brand .tuning-trust{font-size:.95rem;gap:.5rem 1rem}.tbk-brand .guide-evidence-grid{grid-template-columns:minmax(0,1fr)}.tbk-brand .order-turnaround{padding:1rem}.tbk-brand .tuner-comparison-table:focus-visible{outline:3px solid #ffaf73;outline-offset:3px}}
