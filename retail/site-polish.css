@@ -281,3 +281,21 @@ body.tbk-brand :is(.dyno-sheet-display,.build-dyno-display,.record-image,.chris-
 
 /* A clear purchase route beside inquiry forms. */
 .inquiry-purchase-path{padding:24px;border:1px solid #536176;border-left:4px solid #ef9b55;border-radius:10px;background:#172333;margin:0 0 28px;grid-column:1/-1}.inquiry-purchase-path>strong{font-size:1.25rem}.inquiry-purchase-path p{max-width:68ch;margin:12px 0}.inquiry-purchase-path .button{display:inline-block}.inquiry-purchase-path .purchase-invoice-note{font-size:.9rem;color:#c8d1df}
+
+/* Subaru ad visitors can ask about a setup before browsing detailed options. */
+body.ad-inquiry-page .quick-inquiry { scroll-margin-top: 1.5rem; }
+body.ad-inquiry-page .quick-inquiry label { font-size: 1rem; }
+body.ad-inquiry-page .quick-inquiry :is(input:not([type="hidden"]), select, textarea) { font-size: 1rem; min-height: 48px; max-width: 100%; }
+body.ad-inquiry-page .quick-inquiry textarea { min-height: 8rem; }
+body.ad-inquiry-page .quick-inquiry :is(input, select, textarea, button, summary, a):focus-visible { outline: 3px solid #ffaf73; outline-offset: 4px; }
+body.ad-inquiry-page .quick-inquiry .quick-inquiry-links { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+body.ad-inquiry-page .quick-inquiry .quick-inquiry-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; }
+body.ad-inquiry-page .quick-inquiry .inquiry-optional { margin: 0 0 1rem; border: 0; padding: 0; }
+body.ad-inquiry-page .quick-inquiry .inquiry-optional summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 1rem; }
+body.ad-inquiry-page .quick-inquiry .inquiry-optional label { margin: .5rem 0 0; }
+@media (max-width: 700px) {
+  body.ad-inquiry-page .quick-inquiry { gap: 1rem; }
+  body.ad-inquiry-page .quick-inquiry h2 { margin-top: 0; }
+  body.ad-inquiry-page .quick-inquiry .quick-inquiry-links { margin-bottom: 0; }
+  body.ad-inquiry-page .quick-inquiry button[type="submit"] { width: 100%; min-height: 52px; white-space: normal; }
+}
