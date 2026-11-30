@@ -4,11 +4,11 @@ const prep=fs.readFileSync('retail/prepare-for-tuning-consultation.html','utf8')
 assert.ok(!prep.includes('Custom e-tunes include up to eight'));
 assert.ok(!prep.includes('understand eight revisions'));
 assert.match(prep,/Accessport single-fuel tunes include up to eight revisions; Accessport flex-fuel tunes include up to twelve/);
-assert.match(prep,/initial calibration is separate and does not count as a revision/);
+assert.match(prep,/initial calibration counts as revision 1 within the included allowance/);
 const landing=fs.readFileSync('retail/subaru-wrx-sti-tuning.html','utf8');
-assert.match(landing,/href="\/checkout\?service=ap-single#setup">Start my \$400 single-fuel tune/);
-assert.match(landing,/href="#generation">Check my Subaru requirements/);
-assert.match(landing,/href="#inquiry-form">Ask about a custom setup/);
+assert.match(landing,/href="\/checkout\?service=ap-single#setup"/);
+assert.match(landing,/href="#generation">Find My WRX or STI Tune/);
+assert.match(landing,/href="#inquiry-form">Get a Subaru Tune Quote/);
 console.log('Offer scope and buyer/requirements/inquiry routes passed');
 
 const shop=fs.readFileSync('retail/shop.html','utf8');
