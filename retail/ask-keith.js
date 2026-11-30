@@ -275,3 +275,15 @@
   field.addEventListener('change',update);update();
  });
 })();
+
+// Return customers to their existing order instead of creating a duplicate purchase.
+(() => {
+ document.querySelectorAll('.tbk-services-panel, footer nav[aria-label="Footer navigation"]').forEach(nav=>{
+  if(nav.querySelector('a[href="/existing-order.html"]'))return;
+  const link=document.createElement('a');link.href='/existing-order.html';link.textContent='Existing orders & payments';nav.append(link);
+ });
+ const panel=document.querySelector('#ask-keith .ask-panel');
+ if(panel&&!panel.querySelector('a[href="/existing-order.html"]')){
+  const link=document.createElement('a');link.href='/existing-order.html';link.className='ask-link';link.textContent='My order, files or payment →';panel.querySelector('h2').after(link);
+ }
+})();
