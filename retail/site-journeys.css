@@ -6,3 +6,9 @@
 .tbk-brand .service-group-nav{gap:8px}.tbk-brand .service-group-nav a{background:transparent;color:#cbd6e3;border:1px solid #42546b;border-radius:5px;padding:8px 12px;min-height:40px;font-size:.9rem;font-weight:600}.tbk-brand .service-group-nav a:hover{background:#192a40;color:#fff}
 
 .standalone-review-note{margin:1.5rem 0;padding:1.5rem;border:1px solid #42546b;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;background:#111d2d}.standalone-review-note h3{margin:0 0 .5rem}.standalone-review-note p{margin:0;max-width:60ch}.tbk-brand #service-menu>.nine-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.standalone-review-note{display:block}.standalone-review-note .button{margin-top:1rem;width:100%}.tbk-brand #service-menu>.nine-service-grid{grid-template-columns:1fr}}
+
+/* Consistent emphasis and compact visual proof across service pages. */
+body.tbk-brand .button.secondary{background:transparent;color:#e0e7ef;border-color:#63758b}body.tbk-brand .button.secondary:hover{background:#192a40;color:#fff;border-color:#8fa4bc}
+body.tbk-brand #subaru-results .result-card{padding:20px;gap:12px}body.tbk-brand #subaru-results .result-card>h3{font-size:1.25rem;margin:0}body.tbk-brand #subaru-results .result-value{font-size:1.45rem;line-height:1.3;font-weight:700;margin:0}body.tbk-brand #subaru-results .result-card>p{margin:0}body.tbk-brand #subaru-results .build-card-visual{margin:0 0 6px}body.tbk-brand #subaru-results .result-card>a{border-top:1px solid var(--line);margin-top:auto;padding-top:14px}
+.build-archive .platform-more-story{grid-column:1/-1;margin:.25rem 0}.build-archive .platform-card .portfolio-record{min-height:0;aspect-ratio:16/9;border-radius:0;padding:clamp(18px,3vw,32px)}
+body.tbk-brand .history-detail>.section{padding-inline:0}
