@@ -1216,10 +1216,10 @@
       "file": "shop.html",
       "forms": [
         "9df67b5ffe9ce1fae2317e311a4e1b554f7ef6b9dd0264dec35e3d4bdee58988",
-        "f113c351bac4a06e334b9cbea27b65e97df9097bb14a57e140f1933dcb577204"
+        "6659ea0b323c9411faf76f7e242426d161d39d99daceb26a5d00b0606c465bc7"
       ],
       "structuredData": [
-        "fd7566fdde60ee37136d87f16d57502b6008be1097b570c282876c87ffbecea1"
+        "1ddfbbe3d9df4f5f2e5733628194dd0a22cc7b1cda95583e596ffdefb2630a16"
       ],
       "checkoutLinks": [
         "<a class=\"button\" data-checkout-service=\"ap-flex\" href=\"/checkout?service=ap-flex#setup\" aria-label=\"Buy this tune — Flex-fuel Accessport tune\">",
@@ -1227,10 +1227,6 @@
         "<a class=\"button\" data-checkout-service=\"ap-single\" href=\"/checkout?service=ap-single#setup\" aria-label=\"Buy this tune — Single-fuel Accessport tune\">",
         "<a class=\"button\" data-checkout-service=\"ap-single-retune\" href=\"/checkout?service=ap-single-retune#setup\" aria-label=\"Buy this retune — Single-fuel Accessport retune\">",
         "<a class=\"button\" data-checkout-service=\"base-map\" href=\"/checkout?service=base-map#setup\" aria-label=\"Buy base map — Base map\">",
-        "<a class=\"button\" data-checkout-service=\"standalone-flex\" href=\"/checkout?service=standalone-flex#setup\" aria-label=\"Buy this tune — Standalone flex-fuel tune\">",
-        "<a class=\"button\" data-checkout-service=\"standalone-flex-retune\" href=\"/checkout?service=standalone-flex-retune#setup\" aria-label=\"Buy this retune — Standalone flex-fuel retune\">",
-        "<a class=\"button\" data-checkout-service=\"standalone-single\" href=\"/checkout?service=standalone-single#setup\" aria-label=\"Buy this tune — Standalone single-fuel tune\">",
-        "<a class=\"button\" data-checkout-service=\"standalone-single-retune\" href=\"/checkout?service=standalone-single-retune#setup\" aria-label=\"Buy this retune — Standalone single-fuel retune\">",
         "<a class=\"button\" href=\"/checkout?service=ecutek-fa20-boosted-flex#setup\" aria-label=\"Buy FA20 EcuTek Boosted · flex fuel\">",
         "<a class=\"button\" href=\"/checkout?service=ecutek-fa20-boosted-single#setup\" aria-label=\"Buy FA20 EcuTek Boosted · single fuel\">",
         "<a class=\"button\" href=\"/checkout?service=ecutek-fa20-na#setup\" aria-label=\"Buy FA20 EcuTek Naturally aspirated\">",
@@ -1246,8 +1242,11 @@
         "new-tunes",
         "ap-single",
         "ap-flex",
+        "standalone-project",
         "standalone-single",
         "standalone-flex",
+        "standalone-single-retune",
+        "standalone-flex-retune",
         "shop-ecutek",
         "shop-ecutek-title",
         "ecutek-fa20-na",
@@ -1259,8 +1258,6 @@
         "retunes",
         "ap-single-retune",
         "ap-flex-retune",
-        "standalone-single-retune",
-        "standalone-flex-retune",
         "base-map",
         "race-features",
         "race-features-heading",
@@ -1336,12 +1333,9 @@
       "file": "standalone-ecu-tuning.html",
       "forms": [],
       "structuredData": [
-        "41105b8851285bd200345433bc6b2a7cb4fac5c53b8d3eebc16500d503ff3b17"
+        "39e1d9fb92a5760d8d54dd64bcf03303e3ee8e500a8d80ed132c314fe55a3899"
       ],
-      "checkoutLinks": [
-        "<a href=\"/checkout?service=standalone-flex#setup\">",
-        "<a href=\"/checkout?service=standalone-single#setup\">"
-      ],
+      "checkoutLinks": [],
       "ids": [
         "main",
         "standalone-track-features",

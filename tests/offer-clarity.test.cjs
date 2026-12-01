@@ -13,11 +13,8 @@ assert.match(landing,/<div class="hero-actions"><a class="button" href="#generat
 console.log('Offer scope and buyer/requirements/inquiry routes passed');
 
 const shop=fs.readFileSync('retail/shop.html','utf8');
-for(const key of ['standalone-single','standalone-flex']){
- const card=shop.split('<article id="'+key+'">')[1].split('</article>')[0];
- assert.match(card,/four one-hour live tuning sessions/);
- assert.doesNotMatch(card,/up to (8|12) revisions/);
-}
+assert.match(shop,/Standalone tuning starts at \$500\. A project review is required to confirm scope and pricing before booking/);
+assert.doesNotMatch(shop,/data-checkout-service="standalone-/);
 assert.match(shop,/From \$150/);
 assert.match(shop,/USD starting price/);
 assert.match(fs.readFileSync('retail/terms.html','utf8'),/four one-hour live tuning sessions/);

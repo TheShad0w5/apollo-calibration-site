@@ -5,13 +5,14 @@ const choices={job:['new','retune','base','project'],vehicle:['ej','va','vb','br
 const guides={ej:['EJ WRX / STI preparation','/ej-wrx-sti-etuning.html'],va:['2015–2021 WRX preparation','/2015-2021-wrx-etuning.html'],vb:['2022+ WRX preparation','/2022-plus-wrx-etuning.html'],porsche:['Porsche tuning','/porsche-tuning.html'],other:['Platform coverage','/cobb-custom-tuning.html']};
 const ecutekGuide=['EcuTek equipment and licensing','/knowledge/ecutek.html#ecu-connect-kits'];
 const ecutekGenerations={'brz-fa20':'fa20','brz-fa24':'fa24'};
-const prices={'ap-single':400,'ap-flex':600,'standalone-single':500,'standalone-flex':750,'ap-single-retune':200,'ap-flex-retune':300,'standalone-single-retune':250,'standalone-flex-retune':500};
+const prices={'ap-single':400,'ap-flex':600,'ap-single-retune':200,'ap-flex-retune':300};
 function projectUrl(v){
  const params=new URLSearchParams({finder:'1'});
  for(const key of Object.keys(choices))params.set('finder_'+key,v[key]);
  return '/shop.html?'+params.toString()+'#request';
 }
 function result(v){
+ if(v.platform==='standalone')return {title:'Standalone tuning · from $500',body:'A project review is required to confirm scope and pricing before booking. Send your ECU, hardware, fuel and current running condition.',href:projectUrl(v),cta:'Request a project review',guide:['Standalone tuning and preparation','/standalone-ecu-tuning.html']};
  const generation=Object.hasOwn(ecutekGenerations,v.vehicle)?ecutekGenerations[v.vehicle]:null;
  if(generation&&v.job==='new'&&['ecutek','other'].includes(v.platform)){
   const params=new URLSearchParams({generation});
