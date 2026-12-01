@@ -1,19 +1,15 @@
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');const {JSDOM}=require('C:/Users/TheSh/Documents/Codex/2026-09-28/let/work/admin-unified/test-tools/node_modules/jsdom/lib/api.js');
-const report=JSON.parse(fs.readFileSync('../audit-2026-12-01/site-usability-changes.json','utf8')),script=fs.readFileSync('retail/site-journeys.js','utf8');let checked=0;
-for(const row of report.filter(r=>r.changes.length)){
- const before=fs.readFileSync(path.join('../audit-2026-12-01/usability-before',row.file),'utf8'),after=fs.readFileSync(path.join('retail',row.file),'utf8');
- const extract=(s,re)=>[...s.matchAll(re)].map(m=>m[0]);
- assert.deepEqual(extract(after,/<form\b[\s\S]*?<\/form>/g),extract(before,/<form\b[\s\S]*?<\/form>/g),row.file+' inquiry form changed');
- assert.deepEqual(extract(after,/<script[^>]*type="application\/ld\+json"[\s\S]*?<\/script>/g),extract(before,/<script[^>]*type="application\/ld\+json"[\s\S]*?<\/script>/g),row.file+' structured data changed');
- const links=s=>extract(s,/<a\b[^>]*href="[^\"]*checkout[^\"]*"[^>]*>/g).sort();assert.deepEqual(links(after),links(before),row.file+' checkout routes changed');
- const old=new JSDOM(before),next=new JSDOM(after),d=next.window.document;
- for(const n of old.window.document.querySelectorAll('[id]'))assert(d.getElementById(n.id),row.file+' removed anchor '+n.id);
- const ids=[...d.querySelectorAll('[id]')].map(n=>n.id),oldIds=[...old.window.document.querySelectorAll('[id]')].map(n=>n.id);assert(ids.length-new Set(ids).size<=oldIds.length-new Set(oldIds).size,row.file+' introduced duplicate IDs');
+const {createHash}=require('crypto');const records=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/site-journeys-baseline.json'),'utf8')).records,script=fs.readFileSync('retail/site-journeys.js','utf8');let checked=0;
+const digest=s=>createHash('sha256').update(s).digest('hex');
+for(const row of records){
+ const after=fs.readFileSync(path.join('retail',row.file),'utf8'),extract=(s,re)=>[...s.matchAll(re)].map(m=>m[0]);
+ assert.deepEqual(extract(after,/<form\b[\s\S]*?<\/form>/g).map(digest),row.forms,row.file+' inquiry form changed');
+ assert.deepEqual(extract(after,/<script[^>]*type="application\/ld\+json"[\s\S]*?<\/script>/g).map(digest),row.structuredData,row.file+' structured data changed');
+ assert.deepEqual(extract(after,/<a\b[^>]*href="[^\"]*checkout[^\"]*"[^>]*>/g).sort(),row.checkoutLinks,row.file+' checkout routes changed');
+ const next=new JSDOM(after),d=next.window.document;for(const id of row.ids)assert(d.getElementById(id),row.file+' removed anchor '+id);
+ const ids=[...d.querySelectorAll('[id]')].map(n=>n.id);assert(ids.length-new Set(ids).size<=row.ids.length-new Set(row.ids).size,row.file+' introduced duplicate IDs');
  for(const a of d.querySelectorAll('a[href^="#"]')){const id=a.getAttribute('href').slice(1);if(id)assert(d.getElementById(id),row.file+' broken fragment '+id);}
- assert.equal(d.querySelectorAll('.journey-details[open]').length,0,row.file+' defaults expanded');
- assert.equal(d.querySelectorAll('.journey-footer-primary').length,1,row.file+' footer route missing');
- assert(d.querySelector('.journey-footer-primary a[href="/existing-order.html"]'));
- old.window.close();next.window.close();checked++;
+ assert.equal(d.querySelectorAll('.journey-details[open]').length,0,row.file+' defaults expanded');assert.equal(d.querySelectorAll('.journey-footer-primary').length,1,row.file+' footer route missing');assert(d.querySelector('.journey-footer-primary a[href="/existing-order.html"]'));next.window.close();checked++;
 }
 for(const [file,hash]of [['shop.html','retunes'],['shop.html','shop-ecutek'],['2015-2021-wrx-etuning.html','inquiry-form'],['subaru-wrx-sti-tuning.html','inquiry-form'],['tuning-knowledge.html','logs'],['accessport-flashing-datalogging-guide.html','fa20']]){
  const dom=new JSDOM(fs.readFileSync('retail/'+file,'utf8'),{url:'https://www.tunedbykeith.com/'+file+'#'+hash,runScripts:'outside-only',pretendToBeVisual:true});dom.window.HTMLElement.prototype.scrollIntoView=()=>{};dom.window.eval(script);const target=dom.window.document.getElementById(hash);assert(target);let node=target,details=0;while(node){if(node.tagName==='DETAILS'){assert(node.open,file+' hidden target '+hash);details++;}node=node.parentElement;}assert(details>0,file+' expected grouped target');dom.window.close();
