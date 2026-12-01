@@ -77,6 +77,46 @@
     });
     try { sessionStorage.setItem('tbk-attribution', JSON.stringify(attribution)); } catch {}
   }
+  // Public campaign detail only: never retain click IDs, search queries or form text.
+  // Capture after an explicit analytics + ad measurement choice, including a choice
+  // made after this script loaded. Keep details separate from the existing UTM labels.
+  const adDetailKey = 'tbk-google-ads-detail-v1';
+  const adDetailRules = {
+    utm_term: /^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,79}$/,
+    ads_network: /^(g|s|a|d|x|ytv|yts|vp|gtv)$/,
+    ads_device: /^(m|t|c)$/,
+    ads_matchtype: /^(e|p|b|a)$/
+  };
+  function inquiryAdDetails() {
+    try {
+      const excluded = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' ||
+        query.get('tbk_test') === '1' || query.get('tbk_owner') === '1' ||
+        sessionStorage.getItem('tbk-measurement-test') === '1' ||
+        localStorage.getItem('tbk-owner-exclude-v1') === '1';
+      if (excluded || localStorage.getItem('tbk-analytics-choice') !== 'yes' ||
+          localStorage.getItem('tbk-ad-measurement-choice') !== 'yes') {
+        sessionStorage.removeItem(adDetailKey);
+        return {};
+      }
+      let saved = JSON.parse(sessionStorage.getItem(adDetailKey) || '{}');
+      if (query.has('utm_source')) {
+        saved = {};
+        if (query.get('utm_source') === 'google' && query.get('utm_medium') === 'cpc') {
+          for (const name of Object.keys(adDetailRules)) saved[name] = query.get(name);
+        }
+      }
+      const details = {};
+      for (const [name, rule] of Object.entries(adDetailRules)) {
+        if (typeof saved?.[name] === 'string' && rule.test(saved[name])) details[name] = saved[name];
+      }
+      sessionStorage.setItem(adDetailKey, JSON.stringify(details));
+      return details;
+    } catch { return {}; }
+  }
+  inquiryAdDetails();
+  document.addEventListener('click', event => {
+    if (event.target.closest('#tbk-analytics-choice button[data-choice]')) inquiryAdDetails();
+  });
   // Keep the first landing page and most recent service guide with the inquiry.
   // Store only known public paths, never query strings, fragments or form values.
   const knownPages = new Set(["/thomas-2021-sti-cobb-build.html","/2004-wrx-link-autocross.html", "/brett-2020-sti-haltech-nexus-s3.html", "/juan-2013-sti-haltech-build.html", "/corey-2005-sti-haltech-build.html", "/lucas-sti-dyno-video.html", "/david-sti-dyno-video.html", "/atlas-wrx-tuning.html", "/james-2024-wrx-build.html", "/", "/about-keith-fields.html", "/cobb-custom-tuning.html", "/dyno-tuning/", "/build-examples.html", "/2024-wrx-cinderelli-e70.html", "/2019-sti-bcp-turbo-93-octane.html", "/prepare-for-tuning-consultation.html", "/tuning-glossary.html", "/shop.html", "/cobb-green-speed.html", "/lucas-2018-sti-emtron.html", "/keith-2015-sti.html", "/2022-plus-wrx-etuning.html", "/2015-2021-wrx-etuning.html", "/ej-wrx-sti-etuning.html", "/emtron-tuning.html", "/haltech-tuning.html", "/motec-tuning.html", "/link-ecu-tuning.html", "/ecutek-brz-tuning.html", "/ecutek-tuning.html", "/porsche-tuning.html", "/subaru-wrx-sti-tuning.html", "/standalone-ecu-tuning.html", "/media.html", "/terms.html", "/privacy.html", "/orange-county-porsche-subaru-tuning.html", "/porsche-911-turbo-s-cobb-results.html", "/porsche-964-kinsler-engine-tuning.html", "/affiliates.html", "/chris-2020-sti-flex-fuel.html", "/chris-2016-wrx-fa20-build.html", "/tuning-knowledge.html", "/accessport-flashing-datalogging-guide.html", "/knowledge/cobb-accessport.html", "/knowledge/ecutek.html", "/knowledge/open-source.html", "/knowledge/emtron.html", "/knowledge/haltech.html", "/knowledge/link-ecu.html", "/knowledge/motec.html", "/knowledge/maxxecu.html", "/ford-tuning.html", "/jaycee-2017-focus-rs-build.html", "/thomas-2004-sti-haltech-build.html", "/thomas-2024-gr86-hks-turbo.html", "/infiniti-q50-q60-tuning.html", "/mary-2018-infiniti-q60-red-sport.html", "/david-2004-sti-link-build.html"]);
@@ -99,6 +139,22 @@
       field.type = 'hidden'; field.name = name; field.value = value;
       form.append(field);
     }
+    function updateAdDetails() {
+      const details = inquiryAdDetails();
+      for (const name of Object.keys(adDetailRules)) {
+        let field = form.querySelector('input[data-tbk-ad-detail="' + name + '"]');
+        if (!details[name]) { field?.remove(); continue; }
+        if (!field) {
+          field = document.createElement('input');
+          field.type = 'hidden'; field.name = name;
+          field.setAttribute('data-tbk-ad-detail', name);
+          form.append(field);
+        }
+        field.value = details[name];
+      }
+    }
+    updateAdDetails();
+    form.addEventListener('submit', updateAdDetails);
   });
   if (location.hostname !== 'www.tunedbykeith.com' && location.hostname !== 'tunedbykeith.com') return;
   // Apply the same explicit QA/owner exclusion to Vercel's separate counter.
