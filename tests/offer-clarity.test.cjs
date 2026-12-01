@@ -8,7 +8,8 @@ assert.match(prep,/initial calibration counts as revision 1 within the included 
 const landing=fs.readFileSync('retail/subaru-wrx-sti-tuning.html','utf8');
 assert.match(landing,/href="\/checkout\?service=ap-single#setup"/);
 assert.match(landing,/href="#generation">Find My WRX or STI Tune/);
-assert.match(landing,/href="#inquiry-form">Get a Subaru Tune Quote/);
+assert.match(landing,/href="#inquiry-form">Ask Keith about my setup/);
+assert.match(landing,/<div class="hero-actions"><a class="button" href="#generation">/);
 console.log('Offer scope and buyer/requirements/inquiry routes passed');
 
 const shop=fs.readFileSync('retail/shop.html','utf8');
