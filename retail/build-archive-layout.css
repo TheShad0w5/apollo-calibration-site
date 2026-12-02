@@ -53,3 +53,4 @@ body.build-archive #dyno .media-grid>article{height:100%}
 .build-archive .platform-grid{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:960px){.build-archive .platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.build-archive .platform-grid{grid-template-columns:minmax(0,1fr)}}
 
 .build-archive .platform-card .record-pair{gap:12px}.build-archive .platform-card .record-pair>span+span{padding-left:12px}.build-archive .platform-card .record-pair strong{font-size:clamp(1.35rem,2vw,1.8rem)}.build-archive .platform-card .record-pair strong small{white-space:nowrap;font-size:.65rem}
+.build-archive .platform-card .platform-image--engine{display:block;aspect-ratio:16/9;overflow:hidden}.build-archive .platform-card .platform-image--engine img{transform:scale(1.7);transform-origin:50% 0}

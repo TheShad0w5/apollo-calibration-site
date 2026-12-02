@@ -15,4 +15,10 @@ assert.equal(story.querySelectorAll('main img[src^="/assets/builds/rocket-bunny-
 assert.equal(story.querySelectorAll('main img[src*="rocket-bunny-brz"],main img[src*="hks-supercharged-brz"]').length,0,'Do not substitute BRZ photographs for this FR-S');
 assert(story.querySelector('main .rocket-opening a[href="#build-details"]'),'Primary story action stays on the site');
 assert(d.querySelector('.platform-grid #rocket-bunny-frs img'),'FR-S remains visible in the photo collection');
+for(const file of ['media.html','build-examples.html']){
+ const page=new JSDOM(fs.readFileSync('retail/'+file,'utf8')).window.document;
+ const cards=[...page.querySelectorAll('.platform-grid > .platform-card')];
+ assert.equal(cards.length,3,file+' must retain all three platform builds');
+ for(const card of cards)assert(card.querySelector(':scope > .platform-image > img'),file+': '+card.id+' must use the same photo-card structure');
+}
 console.log('Media stories share grid cards; text-only exceptions remain out of photo collections');
