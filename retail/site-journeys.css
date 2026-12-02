@@ -23,3 +23,12 @@ body.tbk-brand .hero.service-photo-hero{display:grid;grid-template-columns:minma
 @media(max-width:1000px){body.tbk-brand .hero.service-photo-hero{grid-template-columns:minmax(0,1fr)}body.tbk-brand .service-hero-photo{max-width:720px}body.tbk-brand .service-photo-hero h1{max-width:22ch}}@media(max-width:700px){body.tbk-brand .knowledge-tasks,body.tbk-brand .selected-builds .build-proof-grid{grid-template-columns:minmax(0,1fr)}body.tbk-brand .inquiry-purchase-path{grid-template-columns:minmax(0,1fr)}body.tbk-brand .inquiry-purchase-path>.button{grid-column:1;grid-row:auto;justify-self:start;max-width:100%;margin-top:6px}body.tbk-brand .inquiry-purchase-path>.purchase-invoice-note{grid-column:1}body.tbk-brand .selected-builds .build-proof-grid>article>:not(.build-card-visual){margin-left:20px;margin-right:20px}}
 
 body.tbk-brand .selected-builds .build-proof-grid>article>h3,body.tbk-brand .selected-builds .build-proof-grid>article>.eyebrow{min-height:0}
+
+/* Full mobile review: consistent finder, readable controls and guide spacing. */
+body.tbk-brand .finder-result{background:#192333;color:#f4f6fa;border:1px solid #42546b;border-left:4px solid #ed8d49}
+body.tbk-brand .finder-result h3{color:#f4f6fa}
+body.tbk-brand .finder-result p{color:#cbd6e3}
+body.tbk-brand .finder-result a:not(.button){color:#ffb488}
+body.tbk-brand .finder-result a:focus-visible{outline-color:#ffad79}
+body.tbk-brand.ecu-knowledge .ecu-guide-hero h1+p{margin-top:18px}
+@media(max-width:700px){body.tbk-brand :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important}}
