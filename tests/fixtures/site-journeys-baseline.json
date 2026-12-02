@@ -1205,7 +1205,9 @@
     {
       "file": "rocket-bunny-frs.html",
       "forms": [],
-      "structuredData": [],
+      "structuredData": [
+        "ed4e100715704f08f800d740309dbd9e91f2982a4236f8bfe4256d908f3d577b"
+      ],
       "checkoutLinks": [],
       "ids": [
         "main",
