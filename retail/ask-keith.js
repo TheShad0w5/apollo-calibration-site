@@ -225,6 +225,9 @@
 
 // Load optional measurement and the inquiry return flow.
 (() => {
+ // Paid landing pages and their confirmation page load this independently.
+ // Reuse that request instead of initializing measurement twice.
+ if (document.querySelector('script[src^="/site-measurement.js"]')) return;
  const script = document.createElement('script');
  script.src = '/site-measurement.js'; script.defer = true;
  document.head.append(script);
