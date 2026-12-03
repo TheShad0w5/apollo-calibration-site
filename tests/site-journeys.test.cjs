@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');const {JSDOM}=require('C:/Users/TheSh/Documents/Codex/2026-09-28/let/work/admin-unified/test-tools/node_modules/jsdom/lib/api.js');
 const {createHash}=require('crypto');const records=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/site-journeys-baseline.json'),'utf8')).records,script=fs.readFileSync('retail/site-journeys.js','utf8');let checked=0;
-const digest=s=>createHash('sha256').update(s).digest('hex');
+const digest=s=>createHash('sha256').update(s.replace(/\r\n/g,'\n')).digest('hex');
 for(const row of records){
  const after=fs.readFileSync(path.join('retail',row.file),'utf8'),extract=(s,re)=>[...s.matchAll(re)].map(m=>m[0]);
  assert.deepEqual(extract(after,/<form\b[\s\S]*?<\/form>/g).map(digest),row.forms,row.file+' inquiry form changed');
