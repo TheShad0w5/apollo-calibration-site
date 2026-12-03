@@ -34,7 +34,7 @@ function runFinder(code,values){const e=env('finder',values);vm.runInNewContext(
 const choices={job:['new','retune','base','project'],vehicle:['ej','va','vb','porsche','other'],platform:['ap','standalone','other'],fuel:['single','flex','unsure']};let cases=0,projects=0;
 for(const job of choices.job)for(const vehicle of choices.vehicle)for(const platform of choices.platform)for(const fuel of choices.fuel){
  const v={job,vehicle,platform,fuel},old=runFinder(original,v),now=runFinder(finder,v);cases++;
- if(platform==='standalone')assert.equal(now.out.children[0].textContent,'Standalone tuning · from $500');else if(platform==='standalone')assert.equal(now.out.children[0].textContent,'Standalone tuning · from $500');else assert.equal(now.out.children[0].textContent,old.out.children[0].textContent,'Title/price regression');
+ if(platform==='standalone')assert.equal(now.out.children[0].textContent,job==='base'?'Standalone startup map · $150':job==='retune'?'Standalone retune · $250 single / $500 flex':job==='new'&&fuel==='single'?'Standalone single fuel · $750':job==='new'&&fuel==='flex'?'Standalone flex fuel · $1,000':'Standalone project review');else assert.equal(now.out.children[0].textContent,old.out.children[0].textContent,'Title/price regression');
  const links=walk(now.out).filter(n=>n.tagName==='a'),oldLinks=walk(old.out).filter(n=>n.tagName==='a');
  const isProject=job==='project'||platform==='other'||platform==='standalone'||fuel==='unsure';
  if(isProject){projects++;const url=new URL(links[0].href,'https://www.tunedbykeith.com');assert.equal(url.pathname,'/shop.html');assert.equal(url.hash,'#request');assert.equal([...url.searchParams].length,5);for(const k of Object.keys(v))assert.equal(url.searchParams.get('finder_'+k),v[k]);

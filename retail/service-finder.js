@@ -12,7 +12,7 @@ function projectUrl(v){
  return '/shop.html?'+params.toString()+'#request';
 }
 function result(v){
- if(v.platform==='standalone')return {title:'Standalone tuning · from $500',body:'A project review is required to confirm scope and pricing before booking. Send your ECU, hardware, fuel and current running condition.',href:projectUrl(v),cta:'Request a project review',guide:['Standalone tuning and preparation','/standalone-ecu-tuning.html']};
+ if(v.platform==='standalone')return {title:v.job==='base'?'Standalone startup map · $150':v.job==='retune'?'Standalone retune · $250 single / $500 flex':v.job==='new'&&v.fuel==='single'?'Standalone single fuel · $750':v.job==='new'&&v.fuel==='flex'?'Standalone flex fuel · $1,000':'Standalone project review',body:v.job==='base'?'File only for a supported, documented setup. For live help getting it running, ask about setup and first start at $350. Review comes before payment.':v.job==='retune'?'For an eligible existing Keith calibration. Send your previous order and what changed.':v.job==='new'?'For approved, ready-to-tune setups. Up to four live hours are included; dyno, operator and extra work are separate. Setup review comes before payment.':'Send your ECU, hardware, fuel and current running condition so Keith can quote the right work.',href:projectUrl(v),cta:'Request a project review',guide:['Standalone tuning and preparation','/standalone-ecu-tuning.html']};
  const generation=Object.hasOwn(ecutekGenerations,v.vehicle)?ecutekGenerations[v.vehicle]:null;
  if(generation&&v.job==='new'&&['ecutek','other'].includes(v.platform)){
   const params=new URLSearchParams({generation});

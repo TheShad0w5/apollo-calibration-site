@@ -13,7 +13,13 @@ assert.match(landing,/<div class="hero-actions"><a class="button" href="#generat
 console.log('Offer scope and buyer/requirements/inquiry routes passed');
 
 const shop=fs.readFileSync('retail/shop.html','utf8');
-assert.match(shop,/Standalone tuning starts at \$500\. A project review is required to confirm scope and pricing before booking/);
+assert.match(shop,/Single fuel · \$750/);
+assert.match(shop,/Flex fuel · \$1,000/);
+for (const scope of ['single','flex','retune','startup','setup']) assert.ok(shop.includes('service=standalone-project&amp;standalone_scope='+scope+'#request'));
+assert.match(shop,/before you pay/);
+assert.match(shop,/Startup map · \$150/);
+assert.match(shop,/Setup &amp; first start · \$350/);
+assert.match(shop,/full standalone tune booked within 30 days on the same setup/);
 assert.doesNotMatch(shop,/data-checkout-service="standalone-/);
 assert.match(shop,/From \$150/);
 assert.match(shop,/USD starting price/);

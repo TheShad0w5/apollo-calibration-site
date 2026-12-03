@@ -345,7 +345,7 @@
   const invoice=document.createElement('p');invoice.className='purchase-invoice-note';invoice.textContent='Have an invoice? Pay through its link to avoid a duplicate order.';
   box.append(title,copy,link,invoice);form.prepend(box);
   const field=form.querySelector('[name="tuning_interest"]');if(!field)return;
-  const update=()=>{const label=field.value.split(' — ')[0],id=serviceIds[label];link.href=id?'/checkout?service='+id+'#setup':'/shop.html#service-menu';link.textContent=id?'Buy '+field.value:'Buy tuning online';};
+  const update=()=>{const label=field.value.split(' — ')[0],id=serviceIds[label];box.hidden=form.id==='tune-intake'&&/^Standalone\b/.test(field.value);box.style.display=box.hidden?'none':'';link.href=id?'/checkout?service='+id+'#setup':'/shop.html#service-menu';link.textContent=id?'Buy '+field.value:'Buy tuning online';};
   field.addEventListener('change',update);update();
  });
 })();
