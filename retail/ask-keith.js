@@ -76,6 +76,15 @@
   const close = () => { box.open=false; box.querySelector('summary').focus(); };
   box.querySelector('button').addEventListener('click',close);
   box.addEventListener('keydown',event => {if(event.key==='Escape'){event.preventDefault();close();}});
+  const panel = box.querySelector('.ask-panel');
+  panel.tabIndex = -1;
+  box.addEventListener('toggle', () => {
+    if (!box.open) return;
+    panel.focus({preventScroll:true});
+    // On phones the contact options expand in the page below the launcher.
+    // Bring them into view so opening the control has a visible result.
+    if (window.matchMedia('(max-width:600px)').matches) panel.scrollIntoView({block:'start',behavior:'instant'});
+  });
   document.body.append(box);
 })();
 
