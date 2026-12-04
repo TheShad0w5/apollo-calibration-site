@@ -47,3 +47,11 @@ body.tbk-brand .finder-result a:not(.button){color:#ffb488}
 body.tbk-brand .finder-result a:focus-visible{outline-color:#ffad79}
 body.tbk-brand.ecu-knowledge .ecu-guide-hero h1+p{margin-top:18px}
 @media(max-width:700px){body.tbk-brand :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important}}
+
+/* Shared reading rhythm: separate successive topics without adding hero space. */
+body.tbk-brand .editorial :is(p,ul,ol,figure,.project-facts)+h2{margin-top:2.2rem}
+body.tbk-brand .editorial :is(p,ul,ol)+h3{margin-top:1.6rem}
+body.tbk-brand.technical-library .article-body>section{padding-block:32px}
+body.tbk-brand.technical-library .article-body h2{font-size:clamp(1.65rem,3vw,2.25rem);line-height:1.2}
+body.tbk-brand.technical-library .article-body .section-head{margin-bottom:20px}
+body.tbk-brand.technical-library .article-body .section-intro{margin-bottom:0}
