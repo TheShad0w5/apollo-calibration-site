@@ -65,3 +65,9 @@ body.tbk-brand .service-hero-copy>.button+p,body.tbk-brand .hero .hero-actions+p
 /* One primary action per hero; supporting routes remain easy to find. */
 body.tbk-brand .hero-actions>a+a{background:transparent!important;color:#f4f6fa!important;border:1px solid #69788b!important;box-shadow:none}
 body.tbk-brand .hero-actions>a+a:hover{background:#192333!important;border-color:#ffb488!important}
+
+/* Consistent article spacing and phone-friendly section links. */
+body.tbk-brand .article-body h2+p{margin-top:18px}
+body.tbk-brand .career-timeline :is(h3,h4){line-height:1.25}
+body.tbk-brand .article-body nav[aria-label="Article sections"]{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px}
+body.tbk-brand .article-body nav[aria-label="Article sections"]>a{flex:0 1 auto;min-height:44px;padding:8px 12px;display:flex;align-items:center;border:1px solid #42546b;border-radius:6px;line-height:1.4}
