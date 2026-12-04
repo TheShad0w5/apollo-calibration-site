@@ -370,3 +370,6 @@
   const link=document.createElement('a');link.href='/existing-order.html';link.className='ask-link';link.textContent='My order, files or payment →';panel.querySelector('h2').after(link);
  }
 })();
+
+// Keep the verified YouTube channel available beside the other social profiles.
+(()=>{const nav=document.querySelector("footer .tbk-social-links");if(!nav||nav.querySelector('a[href="https://www.youtube.com/@TunedByKeith"]'))return;const a=document.createElement("a");a.href="https://www.youtube.com/@TunedByKeith";a.textContent="YouTube ↗";a.target="_blank";a.rel="noopener noreferrer";nav.append(a);})();

@@ -319,3 +319,5 @@ body.ad-inquiry-page .quick-inquiry .inquiry-optional label { margin: .5rem 0 0;
 .tbk-brand .guide-evidence-grid article{padding:1.5rem;border:1px solid var(--line);border-radius:8px;background:#142132;min-width:0}
 .tbk-brand .guide-evidence-grid h3{font-size:1.5rem}.tbk-brand .guide-evidence-grid a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:700px){.tbk-brand .tuning-trust{font-size:.95rem;gap:.5rem 1rem}.tbk-brand .guide-evidence-grid{grid-template-columns:minmax(0,1fr)}.tbk-brand .order-turnaround{padding:1rem}.tbk-brand .tuner-comparison-table:focus-visible{outline:3px solid #ffaf73;outline-offset:3px}}
+
+@media(max-width:540px){body.tbk-brand>footer>nav.tbk-social-links{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body.tbk-brand>footer>nav.tbk-social-links>a{min-width:0;width:auto;padding:10px 4px;font-size:.8rem;text-align:center}}
