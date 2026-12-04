@@ -71,3 +71,6 @@ body.tbk-brand .article-body h2+p{margin-top:18px}
 body.tbk-brand .career-timeline :is(h3,h4){line-height:1.25}
 body.tbk-brand .article-body nav[aria-label="Article sections"]{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px}
 body.tbk-brand .article-body nav[aria-label="Article sections"]>a{flex:0 1 auto;min-height:44px;padding:8px 12px;display:flex;align-items:center;border:1px solid #42546b;border-radius:6px;line-height:1.4}
+
+/* Match the service finder to the site’s dark form controls. */
+body.tbk-brand #service-finder select{background:#111d2d;color:#f4f6fa;border:1px solid #69788b;color-scheme:dark}
