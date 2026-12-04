@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Temporary layout review</title><style>
+body{margin:0;padding:16px;background:#111720;color:#f4f7fb;font:16px/1.5 system-ui,sans-serif}h1{font-size:1.4rem;margin:0 0 8px}nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}button,select{font:inherit;padding:8px;min-height:44px}iframe{display:block;border:0;background:#fff;margin:0 auto}#screen{overflow:auto;padding:4px;background:#3b4756;max-width:100%;width:max-content;margin:auto}#status{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch;margin:12px auto;padding:12px;background:#182638}p{margin:8px 0}
+</style></head><body><h1>Temporary layout review</h1><p>Phone-width rendering check. Forms cannot submit. This does not emulate a phone keyboard or touch device.</p>
+<nav aria-label="Review controls"><label>Page <select id="page"><option value="/2022-plus-wrx-etuning.html">VB WRX</option><option value="/ej-wrx-sti-etuning.html">EJ WRX and STI</option><option value="/shop.html">Services</option><option value="/knowledge/ecutek.html">EcuTek guide</option></select></label><button id="wide" type="button">390 px</button><button id="narrow" type="button">360 px</button><button id="top" type="button">Top</button><button id="inquiry" type="button">Show inquiry</button><button id="options" type="button">Show order options</button><button id="contact" type="button">Toggle contact widget</button><button id="decline" type="button">Decline measurement</button></nav>
+<div id="screen"><iframe id="phone" title="Website at phone width" width="390" height="844" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></div><pre id="status" aria-live="polite">Loading</pre>
+<script>
+(() => {
+const frame=document.getElementById('phone'),page=document.getElementById('page'),status=document.getElementById('status');
+function load(){const url=new URL(page.value,location.origin);url.search='?tbk_test=1&utm_source=qa&utm_medium=test&utm_campaign=phone_width_review';frame.src=url.href;}
+function report(){try{const d=frame.contentDocument,w=frame.contentWindow;if(!d?.body)return;const image=d.querySelector('img[src*="james-wrx-msr-track.webp"]'),box=image?.getBoundingClientRect(),images=[...d.querySelectorAll('img')].filter(i=>i.getBoundingClientRect().width>0);status.textContent='Page: '+w.location.pathname+'\nInner viewport: '+w.innerWidth+' x '+w.innerHeight+'\nDocument width: '+d.documentElement.scrollWidth+'\nHorizontal overflow: '+(d.documentElement.scrollWidth>w.innerWidth+1?'YES':'no')+'\nJames track photo: '+(image?('loaded='+Boolean(image.complete&&image.naturalWidth)+'; visible box='+Math.round(box.width)+' x '+Math.round(box.height)):'not on this page')+'\nImages with boxes: '+images.length+'; loaded: '+images.filter(i=>i.complete&&i.naturalWidth).length+'\nForm submission: disabled by review frame';}catch{status.textContent='This destination cannot be inspected in the review frame.';}}
+function reveal(id){const d=frame.contentDocument,target=d.getElementById(id);if(!target){status.textContent='Section unavailable on this page: '+id;return;}for(let n=target;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;target.scrollIntoView({block:'start'});setTimeout(report,300);}
+document.getElementById('wide').onclick=()=>{frame.width='390';frame.height='844';setTimeout(report,500);};
+document.getElementById('narrow').onclick=()=>{frame.width='360';frame.height='800';setTimeout(report,500);};
+document.getElementById('top').onclick=()=>{frame.contentWindow.scrollTo(0,0);report();};
+document.getElementById('inquiry').onclick=()=>reveal(page.value==='/shop.html'?'request':'inquiry-form');
+document.getElementById('options').onclick=()=>reveal('order-options');
+document.getElementById('decline').onclick=()=>{frame.contentDocument.querySelector('#tbk-analytics-choice [data-choice="no"]')?.click();report();};
+document.getElementById('contact').onclick=()=>{frame.contentDocument.querySelector('#ask-keith summary')?.click();setTimeout(report,500);};
+page.onchange=load;frame.onload=()=>{setTimeout(report,1000);};setInterval(report,2000);load();
+})();
+</script></body></html>
