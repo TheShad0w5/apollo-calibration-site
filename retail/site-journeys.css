@@ -55,3 +55,6 @@ body.tbk-brand.technical-library .article-body>section{padding-block:32px}
 body.tbk-brand.technical-library .article-body h2{font-size:clamp(1.65rem,3vw,2.25rem);line-height:1.2}
 body.tbk-brand.technical-library .article-body .section-head{margin-bottom:20px}
 body.tbk-brand.technical-library .article-body .section-intro{margin-bottom:0}
+
+/* Article titles use the reading-column scale rather than the sales-page hero. */
+body.tbk-brand.technical-library .article-body h1{font-size:clamp(2rem,4vw,3rem)!important;line-height:1.12;max-width:24ch}
