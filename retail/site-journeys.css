@@ -74,3 +74,18 @@ body.tbk-brand .article-body nav[aria-label="Article sections"]>a{flex:0 1 auto;
 
 /* Match the service finder to the site’s dark form controls. */
 body.tbk-brand #service-finder select{background:#111d2d;color:#f4f6fa;border:1px solid #69788b;color-scheme:dark}
+
+/* Additional vehicle paths share the existing native service menu. */
+body.tbk-brand .tbk-services-panel{max-height:75vh;overflow-y:auto}
+body.tbk-brand .tbk-services-panel .tbk-honda-menu{position:static;padding:0;margin:0;border:0}
+body.tbk-brand .tbk-services-panel .tbk-honda-menu>summary{padding:10px 12px;min-height:44px;font-size:.9rem;line-height:1.5;cursor:pointer;color:#f5f7fa;display:flex;justify-content:space-between}
+.tbk-honda-menu>summary:after{content:'+';color:#ffad6c}.tbk-honda-menu[open]>summary:after{content:'−'}
+body.tbk-brand .tbk-services-panel .tbk-honda-menu>a{padding-left:24px;border-left:2px solid #435164;margin-left:12px}
+body.tbk-brand .tbk-honda-menu summary:focus-visible{outline:2px solid #f58a38;outline-offset:2px}
+body.tbk-brand .quick-inquiry select{background:#111d2d;color:#f4f6fa;color-scheme:dark;max-width:100%}
+body.tbk-brand :is(#cobb,#flashpro,#hondata,#setup-review){scroll-margin-top:30px}
+
+.platform-page .skip-link{position:absolute;left:12px;top:-100px;z-index:200;background:#132031;color:#fff;padding:12px}.platform-page .skip-link:focus{top:12px}
+body.tbk-brand.platform-page .service-paths{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1000px){body.tbk-brand .tbk-native-mobile-menu .tbk-services-panel{max-height:none;overflow:visible}}
+@media(max-width:850px){body.tbk-brand.platform-page .service-paths{grid-template-columns:1fr}}

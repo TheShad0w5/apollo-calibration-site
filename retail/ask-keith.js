@@ -348,7 +348,7 @@
  const serviceIds={'Single-fuel AP tune':'ap-single','Flex-fuel AP tune':'ap-flex','Standalone single-fuel tune':'standalone-single','Standalone flex-fuel tune':'standalone-flex','Single-fuel AP retune':'ap-single-retune','Flex-fuel AP retune':'ap-flex-retune','Standalone single-fuel retune':'standalone-single-retune','Standalone flex-fuel retune':'standalone-flex-retune','Base map':'base-map'};
  document.querySelectorAll('form[action*="formsubmit.co"]').forEach(form=>{
   // Business inquiries are scoped individually; keep their next step on the form.
-  if(form.querySelector('[name="business"]'))return;
+  if(form.querySelector('[name="business"]')||form.dataset.projectReview==='true')return;
   const box=document.createElement('aside');box.className='inquiry-purchase-path';box.setAttribute('aria-label','Buy tuning online');
   const title=document.createElement('strong');title.textContent='Ready to buy a listed tune?';
   const copy=document.createElement('p');copy.textContent='Choose your tune and pay online. Use the form for questions or custom work.';
@@ -375,3 +375,7 @@
 
 // Keep the verified YouTube channel available beside the other social profiles.
 (()=>{const nav=document.querySelector("footer .tbk-social-links");if(!nav||nav.querySelector('a[href="https://www.youtube.com/@TunedByKeith"]'))return;const a=document.createElement("a");a.href="https://www.youtube.com/@TunedByKeith";a.textContent="YouTube ↗";a.target="_blank";a.rel="noopener noreferrer";nav.append(a);})();
+
+(()=>{document.querySelectorAll(".tbk-services-panel").forEach(panel=>{if(!panel.querySelector('a[href="/nissan-gtr-tuning.html"]')){const more=document.createElement("div");more.innerHTML="<a href=\"/nissan-gtr-tuning.html\">Nissan R35 GT-R</a><a href=\"/volkswagen-tuning.html\">Volkswagen</a><a href=\"/audi-tuning.html\">Audi</a><details class=\"tbk-honda-menu\"><summary>Honda &amp; Acura</summary><a href=\"/honda-tuning.html\">Honda tuning overview</a><a href=\"/honda-tuning.html#cobb\">COBB Accessport</a><a href=\"/honda-tuning.html#flashpro\">Hondata FlashPro</a><a href=\"/honda-tuning.html#hondata\">Hondata KPro &amp; s300</a></details>";const anchor=panel.querySelector('a[href="/cobb-custom-tuning.html"]');if(anchor)anchor.before(...more.childNodes);else panel.append(...more.childNodes);}});})();
+
+(()=>{const form=document.querySelector('form[data-project-review]'),field=form?.querySelector('[name="tuning_system"]');if(!field)return;document.querySelectorAll('[data-tuning-system]').forEach(link=>link.addEventListener('click',()=>{field.value=link.dataset.tuningSystem;}));const preset={cobb:'COBB Accessport',flashpro:'Hondata FlashPro'}[location.hash.slice(1)];if(preset)field.value=preset;})();
