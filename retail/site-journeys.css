@@ -99,3 +99,5 @@ body.tbk-brand .platform-media-viewer summary{display:flex;align-items:center;ju
 .platform-media-viewer summary::-webkit-details-marker{display:none}.platform-media-frame iframe{display:block;width:100%;height:620px;border:0;background:#fff}
 body.tbk-brand .platform-media-credit,body.tbk-brand .platform-media-note{font-size:.85rem;color:#b7c5d5;line-height:1.6;margin-top:16px}
 @media(max-width:750px){body.tbk-brand .platform-media{grid-template-columns:minmax(0,1fr);gap:24px}.platform-media-frame iframe{height:590px}.platform-media-viewer summary{min-height:88px;padding:20px}}
+
+.platform-dyno-photo figure{margin:24px 0 0;max-width:900px}.platform-dyno-photo img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #435164}.platform-dyno-photo figcaption{margin-top:12px;font-size:.85rem;color:#b7c5d5;line-height:1.6}
