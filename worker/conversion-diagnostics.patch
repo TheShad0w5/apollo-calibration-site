@@ -1,0 +1,16 @@
+--- worker-production.js
++++ worker-production.js
+@@ -1,3 +1,4 @@
++import {conversionDiagnostics} from './conversion-diagnostics.mjs';
+ import {ecutekPurchaseInput,ecutekPurchaseCandidates,pruneEcutekPurchaseContexts} from './purchase-ecutek.mjs';
+ import {inquiryRoute,processInquiryQueue} from './inquiries.mjs';
+ const standaloneReviewUrl='https://www.tunedbykeith.com/shop.html?service=standalone-project#request';
+@@ -1786,6 +1787,8 @@
+     admin(req, env);
+     return new Response(p === "/admin/trims.js" ? adminTrimJs : p === "/admin/wot.js" ? adminWotJs : adminHeatmapJs, { headers: { ...headers, "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "private, no-store" } });
+   }
++  const diagnosticsResponse = await conversionDiagnostics(req, env, {admin,ensurePurchaseSchema});
++  if(diagnosticsResponse)return diagnosticsResponse;
+   const analyticsResponse = await purchaseContextRoute(req, env, { admin, json });
+   if (analyticsResponse) return analyticsResponse;
+   const catalogResponse = await catalogRoute(req, env, { admin, body, qbo, json, fail });
