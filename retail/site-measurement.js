@@ -74,27 +74,11 @@
     } catch {}
   }
 
-  function prepareSubaruLead(form) {
-    // Only verified Subaru inquiry forms count toward the Subaru lead goal.
-    // Generic home/shop and other makes must not be relabeled as Subaru leads.
-    const subaruInquiryPaths = [subaruPath, '/2022-plus-wrx-etuning.html',
-      '/2015-2021-wrx-etuning.html', '/ej-wrx-sti-etuning.html'];
-    if (!subaruInquiryPaths.includes(location.pathname) || form.id !== 'inquiry-form') return;
-    const next = form.querySelector('input[name="_next"]');
-    if (!next) return;
-    next.value = 'https://www.tunedbykeith.com' + inquiryReturnPath;
-    try {
-      sessionStorage.removeItem(openAIReturnKey);
-      const click = savedOpenAIClick();
-      if (!click) return;
-      if (form.querySelector('input[name="_honey"]')?.value) return;
-      const eventId = crypto.randomUUID();
-      const destination = new URL(next.value);
-      destination.searchParams.set(receiptParameter, eventId);
-      sessionStorage.setItem(openAIReturnKey, JSON.stringify({eventId, click, time:Date.now()}));
-      next.value = destination.href;
-    } catch {}
-  }
+  window.addEventListener('tuning_inquiry_saved', event => {
+    const paths=[subaruPath,'/2022-plus-wrx-etuning.html','/2015-2021-wrx-etuning.html','/ej-wrx-sti-etuning.html'];
+    if(!paths.includes(location.pathname)||!event.detail?.inquiryId)return;
+    try{const click=savedOpenAIClick();if(!click)return;sessionStorage.setItem(openAIReturnKey,JSON.stringify({eventId:event.detail.inquiryId,click,time:Date.now(),workspace_saved:true}));event.detail.subaruLeadReceipt=true;}catch{}
+  });
 
   function reportSubaruLead() {
     if (location.pathname !== inquiryReturnPath) return;
@@ -102,11 +86,11 @@
     if (!receipt) return;
     try {
       const pending = JSON.parse(sessionStorage.getItem(openAIReturnKey) || 'null');
-      if (!pending || pending.eventId !== receipt) return;
+      if (!pending || pending.workspace_saved !== true || pending.eventId !== receipt) return;
       sessionStorage.removeItem(openAIReturnKey);
       const age = Date.now() - pending.time;
       if (!openAIMeasurementAllowed() || !Number.isFinite(age) || age < 0 || age > 3600000) return;
-      if (document.referrer && !formReturn) return;
+      if (document.referrer && !document.referrer.startsWith(location.origin + '/')) return;
       if (!clickReferenceFormat.test(pending.click || '')) return;
       const eventUrl = new URL('https://bzr.openai.com/v1/sdk/events');
       eventUrl.search = new URLSearchParams({
@@ -286,31 +270,18 @@
       if(!purchaseGranted()){void revokePurchaseContexts();return null;}return data.token;
     }catch{return null;}
   }
-  function prepareInquiryReturn(form) {
-    // Match the browser return to this submission; a thank-you page visit alone is insufficient.
-    if (internalVisit) return;
-    try {
-      const next = form.querySelector('input[name="_next"]');
-      if (!next) return;
-      const destination = new URL(next.value, location.origin);
-      if (destination.origin !== location.origin || destination.pathname !== inquiryReturnPath) return;
-      const receipt = crypto.randomUUID();
-      destination.searchParams.set('inquiry_receipt', receipt);
-      sessionStorage.setItem(pendingKey, JSON.stringify({time:Date.now(), receipt, ...context}));
-      next.value = destination.href;
-    } catch {}
-  }
   function confirmation() {
     if (location.pathname !== '/inquiry-received.html' || choice !== 'yes') return;
     let pending;
     try { pending = JSON.parse(sessionStorage.getItem(pendingKey) || 'null'); } catch { return; }
     const receipt = new URLSearchParams(location.search).get('inquiry_receipt');
-    if (!receipt || pending?.receipt !== receipt || (document.referrer && !formReturn) || internalVisit || privacySignal) return;
+    const sameSiteSave = pending?.workspace_saved === true && (!referrer || referrer.startsWith(location.origin + '/'));
+    if (!sameSiteSave || !receipt || pending?.receipt !== receipt || internalVisit || privacySignal) return;
     const time = pending?.time;
     if (!time || Date.now() - time > 60 * 60 * 1000 || time > Date.now()) return;
     try { sessionStorage.removeItem(pendingKey); } catch { return; }
     if (adsStarted && adsChoice === 'yes' && !privacySignal && !internalVisit) {
-      tag('event', 'conversion', {...page(), send_to:inquiryConversion, value:1.0, currency:'USD'});
+      tag('event', 'conversion', {...page(), send_to:inquiryConversion, value:1.0, currency:'USD', transaction_id:receipt});
     }
     // A return from the form workflow, not proof of email delivery or a paid order.
     event('inquiry_confirmation', {form_name: 'website_inquiry', ...(inquiryPages.has(pending.inquiry_page) ? {inquiry_page:pending.inquiry_page} : {}), ...(builds.has(pending.build_source) ? {build_source:pending.build_source} : {})});
@@ -401,28 +372,22 @@
     });
     footer.append(settings);
   }
-  document.querySelectorAll('form[action*="formsubmit.co"]').forEach(form => {
+  document.querySelectorAll('form[data-workspace-inquiry]').forEach(form => {
     let engaged = false;
     form.addEventListener('input', () => {
       if (engaged || choice !== 'yes' || !started) return;
       engaged = true;
       event('inquiry_form_engaged', {form_name:'website_inquiry', ...context});
     });
-    if (!form.querySelector('input[name="_next"]')) {
-      const next = document.createElement('input');
-      next.type = 'hidden'; next.name = '_next';
-      next.value = 'https://www.tunedbykeith.com/inquiry-received.html';
-      form.append(next);
-    }
     if (internalVisit) {
       const marker = document.createElement('input');
       marker.type = 'hidden'; marker.name = 'website_test'; marker.value = 'YES - exclude from customer leads';
       form.append(marker);
     }
     form.addEventListener('submit', () => {
-      prepareSubaruLead(form);
+      
       const a=attribution();for(const [key,value]of Object.entries(a)){let field=form.querySelector('input[name="attribution_'+key+'"]');if(!field){field=document.createElement('input');field.type='hidden';field.name='attribution_'+key;form.append(field)}field.value=value;}
-      prepareInquiryReturn(form);
+      
       event('inquiry_start', {form_name:'website_inquiry', ...context});
     });
   });
