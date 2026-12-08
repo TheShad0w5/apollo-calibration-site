@@ -1,0 +1,50 @@
+--- worker-production.js
++++ worker-production.js
+@@ -1,3 +1,4 @@
++import {ecutekPurchaseInput,ecutekPurchaseCandidates,pruneEcutekPurchaseContexts} from './purchase-ecutek.mjs';
+ import {inquiryRoute,processInquiryQueue} from './inquiries.mjs';
+ const standaloneReviewUrl='https://www.tunedbykeith.com/shop.html?service=standalone-project#request';
+ function standalonePublicShop(html){
+@@ -185,7 +186,7 @@
+   const query = "SELECT o.*,r.name,r.email,r.product,c.data AS analytics_context,c.revoked,c.expires FROM analytics_purchase_context c JOIN customer_requests r ON r.id=c.request_id JOIN orders o ON o.id=r.order_id WHERE o.id=? AND c.revoked=0 AND c.expires>=?";
+   async function input(id2) {
+     const row4 = await db.prepare(query).bind(id2, now2).first();
+-    if (!row4) return null;
++    if (!row4) return ecutekPurchaseInput(env,id2,{now:now2,activatedAt,qbo:qbo2});
+     let context;
+     try {
+       context = JSON.parse(row4.analytics_context);
+@@ -203,7 +204,7 @@
+   __name(input, "input");
+   __name2(input, "input");
+   const waiting = await db.prepare("SELECT o.id AS order_id FROM analytics_purchase_context c JOIN customer_requests r ON r.id=c.request_id JOIN orders o ON o.id=r.order_id WHERE c.revoked=0 AND c.expires>=? AND o.status IN ('payment_review','paid_reviewed') AND NOT EXISTS(SELECT 1 FROM analytics_purchase_outbox p WHERE p.order_id=o.id) ORDER BY o.created LIMIT 10").bind(now2).all();
+-  for (const row4 of waiting.results || []) {
++  for (const row4 of [...(waiting.results || []),...await ecutekPurchaseCandidates(db,now2)]) {
+     try {
+       const value = await input(row4.order_id);
+       if (value) await queuePurchase(db, value);
+@@ -215,6 +216,7 @@
+     return !!(value && (await buildPurchase(value)).payload);
+   }, "eligible") });
+   await db.prepare("DELETE FROM analytics_purchase_context WHERE request_id IN(SELECT r.id FROM customer_requests r JOIN analytics_purchase_outbox p ON p.order_id=r.order_id WHERE p.state IN ('accepted','unknown','rejected','excluded'))").run();
++  await pruneEcutekPurchaseContexts(db).catch(()=>{});
+ }
+ __name(processPurchases, "processPurchases");
+ __name2(processPurchases, "processPurchases");
+@@ -2353,6 +2355,7 @@
+       }
+       const saved = inquiry || await row4(env, "SELECT * FROM ecutek_inquiries WHERE token_hash = ?", digest2);
+       if (saved.email !== email || saved.name !== name || saved.generation !== generation || saved.plan !== plan || saved.vehicle !== vehicle || saved.notes !== notes) fail2(409, "This key is already tied to an inquiry.");
++      if(env.GA4_PURCHASE_ENABLED==='true')try{await claimPurchaseContext(env.DB,value.measurementToken,saved.id);}catch{}
+       return json2({ inquiryId: saved.id, state: "inquiry-received" }, inquiry ? 200 : 201);
+     }
+     const checking = path === "/api/ecutek/status" && req.method === "GET";
+@@ -2513,7 +2516,7 @@
+     form.addEventListener("submit", (event) => {
+       event.preventDefault();
+       update(form.querySelector("button"), async () => {
+-        const result = await send("inquiry", Object.fromEntries(new FormData(form)));
++        const result = await send("inquiry", {...Object.fromEntries(new FormData(form)),measurementToken:/^[a-f0-9]{64}$/.test(search.get("tbk_measure")||"")?search.get("tbk_measure"):undefined});
+         openStatus();
+         return result;
+       });
