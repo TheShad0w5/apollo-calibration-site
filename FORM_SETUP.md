@@ -1,20 +1,13 @@
-# Apollo inquiry delivery
+# Website inquiries
 
-The homepage posts directly to https://formsubmit.co/keith@acalibrations.com.
-No API key or email password is stored in this repository. The form uses native browser validation, FormSubmit's default CAPTCHA, and a hidden honeypot field. The visitor's email is used for replies. The provider handles submission confirmation; the website does not claim a message was delivered locally.
+All 12 website inquiry forms post to the same-origin Vercel `/api/inquiry` endpoint. It forwards validated requests using a scoped `INQUIRY_GATEWAY_TOKEN` to the existing tuning workspace Worker. The Worker commits and reads back each inquiry in D1 before returning a saved receipt or notifying Keith through the existing Microsoft mailer.
 
-## One-time activation and delivery check
+The authenticated workspace inbox is `/inquiries`. Order management links to it. All form fields used by customer, business and shop inquiries are preserved. The email includes the customer's address and the workspace link; the inbox provides a Reply link. The mail relay supports Reply-To for new inquiry alerts.
 
-1. Open https://www.acalibrations.com/#contact after deployment.
-2. Fill out the form with your own contact details and clearly label the message as a website test.
-3. Submit and complete the provider's verification step if requested.
-4. Open the activation email sent to keith@acalibrations.com and confirm the form. Check spam if needed.
-5. Submit a second test and verify it arrives in Keith's inbox with the vehicle details. Use Reply to confirm the reply address is the address entered on the form.
+Database tables: `tuning_inquiries` (saved details), `tuning_inquiry_delivery` (notification status), and `tuning_inquiry_limits` (hashed rate limits). A unique submission ID makes retries idempotent, with conflicts rejected. Each notification is claimed once. Explicit rate-limit rejections may retry; ambiguous transport/provider failures remain visible for Sent Items reconciliation and do not automatically resend. The existing five-minute Worker schedule processes safe pending notifications.
 
-Delivery is not considered verified until step 5 succeeds. Keep the visible direct email link as a fallback.
+The browser keeps entered details when submission fails. It creates the receipt used by Ads only after a confirmed save. Test and owner exclusions and consent checks remain enforced. No-JavaScript submissions still save and redirect, without a tracking receipt.
 
-Documentation: https://formsubmit.co/
+`GET /api/inquiry?health=1` is a non-mutating check of the Vercel → Worker → D1 path and mailer binding configuration. It does not send email or prove inbox delivery. Use authenticated workspace/outbox state and a specifically authorized test to verify delivery.
 
-## Page styles
-
-The consumer homepage uses etuning.css. The existing style.css remains untouched for the knowledge base and legacy service pages. Publishing requires no build command; retain the existing Vercel project settings.
+Run `node verify-inquiries.mjs` to verify save failures, concurrent retries, provider failures, and saved-only conversion behavior. Worker source for the intake module is in `worker/inquiries.mjs`; preserve all current production Worker modules and bindings when deploying. Do not commit gateway secrets or test authentication files.

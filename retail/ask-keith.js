@@ -156,7 +156,7 @@
   const subaruGuides = new Set(['/atlas-wrx-tuning.html','/2022-plus-wrx-etuning.html','/2015-2021-wrx-etuning.html','/ej-wrx-sti-etuning.html']);
   if (servicePages.has(location.pathname) && !(location.pathname === '/subaru-wrx-sti-tuning.html' && subaruGuides.has(journey.service_page))) journey.service_page = location.pathname;
   try { sessionStorage.setItem('tbk-journey', JSON.stringify(journey)); } catch {}
-  document.querySelectorAll('form[action*="formsubmit.co"]').forEach(form => {
+  document.querySelectorAll('form[data-workspace-inquiry]').forEach(form => {
     const values = { ...attribution, ...journey, inquiry_page: location.pathname };
     for (const [name, value] of Object.entries(values)) {
       const field = document.createElement('input');
@@ -346,7 +346,7 @@
 // Put a purchase route beside the inquiry route without changing form submission.
 (() => {
  const serviceIds={'Single-fuel AP tune':'ap-single','Flex-fuel AP tune':'ap-flex','Standalone single-fuel tune':'standalone-single','Standalone flex-fuel tune':'standalone-flex','Single-fuel AP retune':'ap-single-retune','Flex-fuel AP retune':'ap-flex-retune','Standalone single-fuel retune':'standalone-single-retune','Standalone flex-fuel retune':'standalone-flex-retune','Base map':'base-map'};
- document.querySelectorAll('form[action*="formsubmit.co"]').forEach(form=>{
+ document.querySelectorAll('form[data-workspace-inquiry]').forEach(form=>{
   // Business inquiries are scoped individually; keep their next step on the form.
   if(form.querySelector('[name="business"]')||form.dataset.projectReview==='true')return;
   const box=document.createElement('aside');box.className='inquiry-purchase-path';box.setAttribute('aria-label','Buy tuning online');
