@@ -37,20 +37,24 @@
       return;
     }
 
-    window.dataLayer = window.dataLayer || [];
-    status.textContent = 'Inquiry received.';
-    let redirected = false;
-    const showConfirmation = () => {
-      if (redirected) return;
-      redirected = true;
-      window.location.assign('/inquiry-received.html');
-    };
-    window.setTimeout(showConfirmation, 1500);
-    window.dataLayer.push({
-      event: 'tuning_inquiry_saved',
-      transaction_id: submissionId,
-      eventCallback: showConfirmation,
-      eventTimeout: 1500
-    });
+    const destination = new URL('/inquiry-received.html', window.location.origin);
+    const source = new URLSearchParams(window.location.search);
+    if (source.get('tbk_test') === '1' || source.get('tbk_owner') === '1' ||
+        (source.get('utm_source') === 'qa' && source.get('utm_medium') === 'test')) {
+      destination.searchParams.set('tbk_test', '1');
+    }
+    try {
+      window.sessionStorage.setItem('tbk-inquiry-pending', JSON.stringify({
+        time: Date.now(),
+        receipt: submissionId,
+        workspace_saved: true,
+        inquiry_page: window.location.pathname,
+        build_source: source.get('build')
+      }));
+      destination.searchParams.set('inquiry_receipt', submissionId);
+    } catch {
+      // The inquiry is saved even when the browser blocks session storage.
+    }
+    window.location.assign(destination.href);
   });
 })();
