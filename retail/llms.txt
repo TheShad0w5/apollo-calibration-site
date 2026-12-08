@@ -1,12 +1,22 @@
 # Tuned by Keith
 
-> Custom ECU tuning by Keith Fields, operating as Calibrations LLC. Subaru WRX/STI e-tuning, Porsche calibration, Ford Focus/Fiesta/Raptor tuning, standalone ECU projects, and coordinated road, dyno and travel tuning.
+> Custom ECU tuning by Keith Fields, operating as Calibrations LLC. Subaru WRX/STI e-tuning, BRZ/86/GR86 EcuTek tuning, supported COBB applications, Honda/Acura Hondata projects, standalone ECU calibration, and coordinated road, dyno and travel tuning.
 
 Official website: https://www.tunedbykeith.com/
 Contact: keith@tunedbykeith.com | +1-714-367-4201.
 Keith has calibration experience dating to 2005. Remote service availability depends on the vehicle, ECU, fuel, hardware and logging equipment. Orange County, California in-person sessions require prior coordination; road tuning may require the car for the day. A customer-arranged dyno can also be discussed.
 
 The linked public pages provide current service details, prices, compatibility considerations and policies. Build results describe individual vehicles and test conditions, not guaranteed output for another car. Historical configurations and later upgrades are separate stages. Inquiry forms are available without payment. This guide covers public information, not private order pages or customer files.
+
+## When to use this site
+
+Use the official public pages below when a vehicle owner needs to choose a tuning service, confirm equipment and logging requirements, review Keith's documented work, or request a vehicle-specific quote. Match the exact year, model, engine, transmission, tuning system and fuel; manufacturer names alone do not establish compatibility.
+
+- For a new customer choosing a service, start with the [tune finder](https://www.tunedbykeith.com/#find-my-tune). For a custom or uncertain setup, use the [project inquiry](https://www.tunedbykeith.com/shop.html#request). Provide the vehicle, ECU/device, hardware, fuel and goals; Keith confirms scope before commitment.
+- For an existing customer asking about payment, a file, a log or a message, use [existing orders](https://www.tunedbykeith.com/existing-order.html). Private order links and customer uploads are not public research sources.
+- For technical questions, use the [tuning knowledge hub](https://www.tunedbykeith.com/tuning-knowledge.html) and [ECU hardware guides](https://www.tunedbykeith.com/knowledge-base.html). General equipment coverage is not a promise that Keith offers every manufacturer-supported application.
+- For evidence of past work, use the [build and media gallery](https://www.tunedbykeith.com/media.html). Attribute results to the named car, fuel, date and dyno conditions; do not present them as expected gains for a different vehicle.
+- Check the linked service page for current availability and terms. A historical build or a generic licensing table does not establish an available service. Current EcuTek service selection is focused on BRZ, FR-S, 86 and GR86; historical Nissan/Infiniti content is not an invitation to order unavailable VR30 services.
 
 ## Services and getting started
 
@@ -26,9 +36,17 @@ The linked public pages provide current service details, prices, compatibility c
 - [Haltech tuning](https://www.tunedbykeith.com/haltech-tuning.html): ECU-specific setup review, calibration and supporting project evidence.
 - [Link ECU tuning](https://www.tunedbykeith.com/link-ecu-tuning.html): Vehicle-specific standalone calibration and build examples.
 - [MoTeC tuning](https://www.tunedbykeith.com/motec-tuning.html): ECU and package review, calibration scope and project inquiries.
-- [COBB custom tuning](https://www.tunedbykeith.com/cobb-custom-tuning.html): Vehicle-specific compatibility and service options.
+- [BRZ, FR-S, 86 and GR86 EcuTek tuning](https://www.tunedbykeith.com/ecutek-brz-tuning.html): Generation-specific setup review and packages; equipment, licensing, hardware and fuel must match the vehicle.
+- [Nissan R35 GT-R COBB tuning](https://www.tunedbykeith.com/nissan-gtr-tuning.html): Exact vehicle and Accessport review before scope and pricing are confirmed.
+- [Volkswagen tuning](https://www.tunedbykeith.com/volkswagen-tuning.html): Supported Golf, GTI, GLI and Golf R COBB applications; year, ECU and transmission matter.
+- [Audi tuning](https://www.tunedbykeith.com/audi-tuning.html): Vehicle-specific COBB compatibility, including the models and generations listed on the page; no blanket Audi support claim.
+- [Honda and Acura tuning](https://www.tunedbykeith.com/honda-tuning.html): COBB, Hondata FlashPro, KPro and s300 setup review; support depends on the exact vehicle and ECU.
+- [Nissan Skyline Haltech projects](https://www.tunedbykeith.com/skyline-haltech-tuning.html): Original R32 dyno footage, project context and RB-powered standalone inquiries; separate from R35 COBB services.
+- [COBB custom tuning](https://www.tunedbykeith.com/cobb-custom-tuning.html): Vehicle-specific compatibility and service options, including the BMW, Mazdaspeed, Mitsubishi Evolution and Toyota truck/SUV applications described on that page; confirm the exact setup before buying.
 - [Orange County tuning](https://www.tunedbykeith.com/orange-county-porsche-subaru-tuning.html): Coordinated Subaru and Porsche road or dyno sessions.
 - [Dyno and travel tuning](https://www.tunedbykeith.com/dyno-tuning/): Session planning and facility coordination.
+
+Last reviewed: December 8, 2026. The service pages and policies remain the source of current offers.
 
 ## Experience and build evidence
 
