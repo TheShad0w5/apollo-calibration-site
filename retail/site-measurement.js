@@ -305,12 +305,13 @@
     let pending;
     try { pending = JSON.parse(sessionStorage.getItem(pendingKey) || 'null'); } catch { return; }
     const receipt = new URLSearchParams(location.search).get('inquiry_receipt');
-    if (!receipt || pending?.receipt !== receipt || (document.referrer && !formReturn) || internalVisit || privacySignal) return;
+    const sameSiteSave = pending?.workspace_saved === true && (!referrer || referrer.startsWith(location.origin + '/'));
+    if (!receipt || pending?.receipt !== receipt || (document.referrer && !formReturn && !sameSiteSave) || internalVisit || privacySignal) return;
     const time = pending?.time;
     if (!time || Date.now() - time > 60 * 60 * 1000 || time > Date.now()) return;
     try { sessionStorage.removeItem(pendingKey); } catch { return; }
     if (adsStarted && adsChoice === 'yes' && !privacySignal && !internalVisit) {
-      tag('event', 'conversion', {...page(), send_to:inquiryConversion, value:1.0, currency:'USD'});
+      tag('event', 'conversion', {...page(), send_to:inquiryConversion, value:1.0, currency:'USD', ...(sameSiteSave ? {transaction_id:receipt} : {})});
     }
     // A return from the form workflow, not proof of email delivery or a paid order.
     event('inquiry_confirmation', {form_name: 'website_inquiry', ...(inquiryPages.has(pending.inquiry_page) ? {inquiry_page:pending.inquiry_page} : {}), ...(builds.has(pending.build_source) ? {build_source:pending.build_source} : {})});
