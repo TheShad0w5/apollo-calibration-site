@@ -8,8 +8,8 @@ const params=new URLSearchParams(window.location.search);
 if(params.getAll('finder').length!==1||params.get('finder')!=='1')return;
 const labels={
  job:{new:'New custom tune',retune:'Update to an existing Keith tune',base:'Starting / base map',project:'Dyno session or custom project'},
- vehicle:{ej:'WRX / STI with an EJ engine',va:'2015–2021 WRX',vb:'2022+ WRX','brz-fa20':'BRZ / FR-S / Toyota 86 (Gen 1 FA20)','brz-fa24':'BRZ / GR86 (Gen 2 FA24)',porsche:'Porsche',other:'Another vehicle'},
- platform:{ap:'COBB Accessport',ecutek:'EcuTek',standalone:'Standalone ECU',other:'Other / not sure'},
+ vehicle:{"ej": "Subaru WRX / STI \u00b7 EJ engine", "va": "2015\u20132021 Subaru WRX \u00b7 FA20", "vb": "2022+ Subaru WRX \u00b7 FA24", "brz-fa20": "BRZ / FR-S / Toyota 86 \u00b7 FA20", "brz-fa24": "BRZ / GR86 \u00b7 FA24", "gtr": "Nissan R35 GT-R", "skyline": "Nissan Skyline \u00b7 standalone project", "infiniti": "Infiniti Q50 / Q60 \u00b7 VR30", "vw": "Volkswagen Golf / GTI / GLI / Golf R", "audi": "Audi \u00b7 supported models", "ford": "Ford Focus / Fiesta / Raptor", "porsche": "Porsche \u00b7 modern or vintage", "honda": "Honda / Acura", "bmw": "BMW \u00b7 supported COBB models", "mazda": "Mazda Mazdaspeed3 / Mazdaspeed6", "mitsubishi": "Mitsubishi Evo X", "toyota": "Toyota trucks / SUVs \u00b7 supported COBB models", "other": "Another vehicle / custom build"},
+ platform:{"ap": "COBB Accessport", "ecutek": "EcuTek", "flashpro": "Hondata FlashPro", "kpro": "Hondata KPro", "s300": "Hondata s300", "atlas": "Atlas \u00b7 WRX setup review", "haltech": "Haltech", "link": "Link ECU", "motec": "MoTeC", "emtron": "Emtron", "maxxecu": "MaxxECU", "standalone": "Other standalone ECU", "other": "Other / not sure"},
  fuel:{single:'One agreed fuel',flex:'Flex fuel',unsure:'Not decided yet'}
 };
 const headings={job:'Job',vehicle:'Vehicle group',platform:'Platform',fuel:'Fuel plan'};
