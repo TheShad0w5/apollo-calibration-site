@@ -44,18 +44,28 @@ async function submit(id) {
     addEventListener: (_, callback) => { onSubmit = callback; }
   };
   const window = {
-    dataLayer: { push(event) {
-      assert.equal(event.event, 'tuning_inquiry_saved');
-      assert.ok(db.prepare('SELECT id FROM tuning_inquiries WHERE id = ?').get(event.transaction_id));
-      events.push('conversion-event');
+    sessionStorage: { setItem(key, json) {
+      assert.equal(key, 'tbk-inquiry-pending');
+      const receipt = JSON.parse(json);
+      assert.equal(receipt.workspace_saved, true);
+      assert.ok(db.prepare('SELECT id FROM tuning_inquiries WHERE id = ?').get(receipt.receipt));
+      events.push('conversion-receipt');
     } },
-    setTimeout() {}
+    location: {
+      origin: 'https://example.com',
+      search: '?tbk_test=1',
+      pathname: '/',
+      assign(url) {
+        assert.equal(new URL(url).searchParams.get('tbk_test'), '1');
+        assert.equal(new URL(url).searchParams.get('inquiry_receipt'), id);
+      }
+    }
   };
   const browser = {
     document: { getElementById: name => name === 'inquiry-form' ? form : status },
     crypto: { randomUUID: () => id },
     FormData: function () { return Object.entries(details); },
-    URLSearchParams, TypeError, SyntaxError, window,
+    URL, URLSearchParams, TypeError, SyntaxError, window,
     fetch: (url, init) => handler.fetch(new Request(url, init))
   };
   vm.runInNewContext(js, browser);
@@ -72,14 +82,14 @@ assert.equal(db.prepare('SELECT count(*) AS total FROM tuning_inquiries').get().
 
 failSave = false;
 await submit('20000000-0000-4000-8000-000000000000');
-assert.deepEqual(events.splice(0), ['saved', 'email', 'conversion-event']);
+assert.deepEqual(events.splice(0), ['saved', 'email', 'conversion-receipt']);
 await submit('20000000-0000-4000-8000-000000000000');
-assert.deepEqual(events.splice(0), ['conversion-event']);
+assert.deepEqual(events.splice(0), ['conversion-receipt']);
 assert.equal(db.prepare('SELECT count(*) AS total FROM tuning_inquiries').get().total, 1);
 
 failEmail = true;
 await submit('30000000-0000-4000-8000-000000000000');
-assert.deepEqual(events.splice(0), ['saved', 'email', 'conversion-event']);
+assert.deepEqual(events.splice(0), ['saved', 'email', 'conversion-receipt']);
 assert.equal(db.prepare('SELECT count(*) AS total FROM tuning_inquiries WHERE notified_at IS NULL').get().total, 1);
 
 failEmail = false;
