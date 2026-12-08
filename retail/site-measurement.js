@@ -74,11 +74,12 @@
     } catch {}
   }
 
-  window.addEventListener('tuning_inquiry_saved', event => {
+  function recordSavedSubaruLead(event) {
     const paths=[subaruPath,'/2022-plus-wrx-etuning.html','/2015-2021-wrx-etuning.html','/ej-wrx-sti-etuning.html'];
-    if(!paths.includes(location.pathname)||!event.detail?.inquiryId)return;
+    if(!paths.includes(location.pathname)||!event.detail?.inquiryId||event.detail.formId!=='inquiry-form')return;
     try{const click=savedOpenAIClick();if(!click)return;sessionStorage.setItem(openAIReturnKey,JSON.stringify({eventId:event.detail.inquiryId,click,time:Date.now(),workspace_saved:true}));event.detail.subaruLeadReceipt=true;}catch{}
-  });
+  }
+  window.addEventListener('tuning_inquiry_saved',recordSavedSubaruLead);
 
   function reportSubaruLead() {
     if (location.pathname !== inquiryReturnPath) return;

@@ -1,5 +1,5 @@
 const limits={name:100,email:254,vehicle:200,message:5000,service:200,business:200,phone:40,location:200,facility:250,preferred_dates:250,vehicle_count:3,dyno_access:500,ecu:200,tuning_system:200,tuning_route:200,tuning_interest:300,configuration:3000,platform:200,platform_details:1000,fuel:200,modifications:3000,wideband_setup:1000,flex_fuel_setup:1000,current_tune:1000,known_issues:3000,reported_source:300,vehicle_generation:100,inquiry_reference:200,inquiry_page:250,landing_page:250,service_page:250,build_source:200,utm_source:200,utm_medium:200,utm_campaign:250,utm_content:250,utm_term:250,ad_campaign_id:100,ad_group_id:100,ad_id:100,ad_keyword:250,ad_match_type:50,ad_network:50,ad_device:50};
-Object.assign(limits,{website_test:100,ads_network:50,ads_device:50,ads_matchtype:50});
+Object.assign(limits,{website_test:100,ads_network:50,ads_device:50,ads_matchtype:50,hardware_option:150,service_finder_selections:1500,attribution_source:200,attribution_medium:200,attribution_campaign:250,attribution_content:250,attribution_vehicle:200,attribution_build:200});
 export const inquirySchema=[
  `CREATE TABLE IF NOT EXISTS tuning_inquiries(id TEXT PRIMARY KEY,details TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),notified_at TEXT)`,
  `CREATE TABLE IF NOT EXISTS tuning_inquiry_delivery(id TEXT PRIMARY KEY,state TEXT NOT NULL DEFAULT 'queued',attempts INTEGER NOT NULL DEFAULT 0,next_attempt INTEGER NOT NULL DEFAULT 0,provider_status INTEGER,error TEXT)`,
@@ -23,9 +23,11 @@ export async function dispatchInquiry(env,id){
  const claimed=await env.DB.prepare("UPDATE tuning_inquiry_delivery SET state='sending',attempts=attempts+1,error=NULL WHERE id=? AND state IN ('queued','retry') AND next_attempt<=? RETURNING attempts").bind(id,now()).first();
  if(!claimed)return {state:'already_claimed'};
  const details=JSON.parse(inquiry.details);
+ const summary=Object.entries(details).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join('\n');
+ const brief=summary.length>14000?summary.slice(0,14000)+'\n[Full project details are saved in the workspace.]':summary;
  let response;
  try{
-  response=await env.MAILER.fetch('https://mail.internal/_production-mail',{method:'POST',headers:{Authorization:'Bearer '+env.PRODUCTION_MAIL_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({to:'keith@tunedbykeith.com',replyTo:details.email,subject:'Tuned by Keith | New inquiry — '+details.name.replace(/[\r\n\x00-\x1f]/g,' ').slice(0,100),text:'A website inquiry was saved in your tuning workspace.\n\nInquiry: '+id+'\n\n'+Object.entries(details).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join('\n')+'\n\nReview inquiries: https://tbk-store-production.keith-787.workers.dev/inquiries\nReply to customer: '+details.email,id:await digest('tuning-inquiry:'+id)})});
+  response=await env.MAILER.fetch('https://mail.internal/_production-mail',{method:'POST',headers:{Authorization:'Bearer '+env.PRODUCTION_MAIL_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({to:'keith@tunedbykeith.com',replyTo:details.email,subject:'Tuned by Keith | New inquiry — '+details.name.replace(/[\r\n\x00-\x1f]/g,' ').slice(0,100),text:'A website inquiry was saved in your tuning workspace.\n\nInquiry: '+id+'\n\n'+brief+'\n\nReview inquiries: https://tbk-store-production.keith-787.workers.dev/inquiries\nReply to customer: '+details.email,id:await digest('tuning-inquiry:'+id)})});
  }catch{
   await env.DB.prepare("UPDATE tuning_inquiry_delivery SET state='uncertain',error='Mail transport interrupted; check Sent Items before retrying' WHERE id=?").bind(id).run();
   return {state:'uncertain'};

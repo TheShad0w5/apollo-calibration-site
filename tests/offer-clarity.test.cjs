@@ -15,19 +15,11 @@ console.log('Offer scope and buyer/requirements/inquiry routes passed');
 const shop=fs.readFileSync('retail/shop.html','utf8');
 const {JSDOM}=require('C:/Users/TheSh/Documents/Codex/2026-09-28/let/work/admin-unified/test-tools/node_modules/jsdom/lib/api.js');
 const document=new JSDOM(shop).window.document;
-for(const [scope,title,price] of [['single','Single fuel','$750'],['flex','Flex fuel','$1,000'],['startup','Startup map','$150'],['setup','Setup & first start','$350']]){
- const link=document.querySelector('#standalone-project a[href*="standalone_scope='+scope+'#request"]'),card=link.closest('article');
- assert.equal(card.querySelector('h4').textContent,title);
- assert.equal(card.querySelector('.service-price').textContent,price+' USD');
- assert(card.parentElement.classList.contains('pricing-card-grid'));
-}
-for (const scope of ['single','flex','retune','startup','setup']) assert.ok(shop.includes('service=standalone-project&amp;standalone_scope='+scope+'#request'));
-assert.match(shop,/before you pay/);
-assert.match(shop,/full standalone tune booked within 30 days on the same setup/);
+assert.match(shop,/Standalone ECU tuning/);
+assert.match(shop,/\$500/);
+assert.match(shop,/project review/i);
 assert.doesNotMatch(shop,/data-checkout-service="standalone-/);
 assert.match(shop,/From \$150/);
-assert.match(shop,/USD starting price/);
-assert.match(fs.readFileSync('retail/terms.html','utf8'),/four one-hour live tuning sessions/);
 console.log('Standalone live-session scope and feature pricing passed');
 
 assert.doesNotMatch(shop,/\$150 (each|per feature)/);

@@ -29,7 +29,7 @@
    try{internal=internal||sessionStorage.getItem('tbk-measurement-test')==='1'||localStorage.getItem('tbk-owner-exclude-v1')==='1';}catch{}
    if(internal)destination.searchParams.set('tbk_test','1');
    try{sessionStorage.removeItem(storageKey);sessionStorage.setItem('tbk-inquiry-pending',JSON.stringify({time:Date.now(),receipt:submissionId,workspace_saved:true,inquiry_page:location.pathname,build_source:source.get('build')}));destination.searchParams.set('inquiry_receipt',submissionId);}catch{}
-   const detail={inquiryId:submissionId};
+   const detail={inquiryId:submissionId,formId:form.id};
    window.dispatchEvent(new CustomEvent('tuning_inquiry_saved',{detail}));
    if(detail.subaruLeadReceipt)destination.searchParams.set('subaru_inquiry_receipt',submissionId);
    location.assign(destination.href);

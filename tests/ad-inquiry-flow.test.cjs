@@ -14,19 +14,19 @@ for (const name of pages) test(name + ': immediate inquiry and intact purchase/f
   assert.match(sections[1], /quick-inquiry/);
   assert.equal((html.match(/id="inquiry-form"/g) || []).length, 1);
   const form = html.match(/<form id="inquiry-form"[\s\S]*?<\/form>/)[0];
-  assert.match(form, /action="https:\/\/formsubmit.co\/keith@tunedbykeith.com" method="POST"/);
+  assert.match(form, /action="\/api\/inquiry" data-workspace-inquiry="true" method="POST"/);
   for (const field of ['name', 'email', 'vehicle', 'message']) {
     assert.match(form, new RegExp('<(?:input|textarea)[^>]*name="' + field + '"[^>]*required'));
   }
   assert.match(form, /name="_honey" tabindex="-1" autocomplete="off"/);
-  assert.match(form, /name="_next" value="https:\/\/www.tunedbykeith.com\/inquiry-received.html"/);
+  assert.doesNotMatch(form, /name="_next"/);
   assert.doesNotMatch(form, /name="_captcha" value="false"/);
   assert.match(form, /inputmode="email" autocapitalize="none" spellcheck="false"/);
   assert.match(form, /<details class="inquiry-optional">[\s\S]*name="reported_source"[\s\S]*<\/details>/);
   assert.match(html, /href="\/checkout\?service=ap-single#setup"/);
   assert.match(html, /href="\/checkout\?service=ap-flex#setup"/);
   assert.match(html, /site-polish\.css\?v=[a-zA-Z0-9-]+/);
-  assert.match(html, /Complete the secure verification step after clicking Send/);
+  assert.match(html, /Your inquiry is saved before confirmation/);
 });
 
 test('mobile controls are readable and changes stay within Subaru landing pages', () => {

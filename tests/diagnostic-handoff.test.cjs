@@ -7,7 +7,7 @@ for(const [name,platform]of [['common-link-g4x-startup-problems.html','Link ECU'
  assert.equal(url.pathname,'/shop.html');assert.equal(url.hash,'#request');assert.equal(url.searchParams.get('service'),'diagnostic-support');assert.equal(url.searchParams.get('platform'),platform);assert.equal(url.searchParams.size,2);
  assert(cta.querySelector('a[href="mailto:keith@tunedbykeith.com"]'));assert(cta.textContent.includes('No payment is required to ask'));
  const target=new JSDOM(shop,{url:url.href,runScripts:'outside-only'});target.window.eval(script);
- const form=target.window.document.querySelector('#tune-intake');assert.equal(form.elements.platform.value,platform);assert.match(form.elements.tuning_interest.value,/ECU & datalog troubleshooting/);assert.equal(form.action,'https://formsubmit.co/keith@tunedbykeith.com');
+ const form=target.window.document.querySelector('#tune-intake');assert.equal(form.elements.platform.value,platform);assert.match(form.elements.tuning_interest.value,/ECU & datalog troubleshooting/);assert.equal(form.action,'https://www.tunedbykeith.com/api/inquiry');
  for(const key of ['name','email','vehicle','message'])assert.equal(form.elements[key].value,'');
  const context=target.window.document.querySelector('#inquiry-service-context');assert.equal(context.hidden,false);assert.match(context.textContent,/before payment/);
  source.window.close();target.window.close();

@@ -12,20 +12,20 @@ function fixture(options = {}) {
   const localStorage = storage({'analytics':'yes','ads':'yes','openai':'yes',...options.consent});
   const sessionStorage = storage(); const pixels=[];
   const ctx = {Date:{now:()=>now}, URL, URLSearchParams, Number, JSON, crypto:{randomUUID:()=> 'receipt-123'},
-    localStorage,sessionStorage,navigator:{},internalVisit:false,privacySignal:false,qaCampaign:false,
+    localStorage,sessionStorage,navigator:{},window:{addEventListener(){} },internalVisit:false,privacySignal:false,qaCampaign:false,
     testQuery:new URLSearchParams(),testKey:'test',ownerKey:'owner',key:'analytics',adsKey:'ads',openAIConsentKey:'openai',
     openAIClickKey:'click',openAIReturnKey:'pending',openAIClickLifetime:3600000,
     subaruPath:'/subaru-wrx-sti-tuning.html',inquiryReturnPath:'/inquiry-received.html',receiptParameter:'subaru_inquiry_receipt',
     clickReferenceFormat:/^[A-Za-z0-9._~=-]{1,2048}$/,formReturn:true,
-    location:{pathname:'/subaru-wrx-sti-tuning.html',search:'?oppref=real-click-abc'},
-    document:{referrer:'https://formsubmit.co/',body:{append:p=>pixels.push(p)}},Image:function(){}, ...options.context};
+    location:{origin:'https://www.tunedbykeith.com',pathname:'/subaru-wrx-sti-tuning.html',search:'?oppref=real-click-abc'},
+    document:{referrer:'https://www.tunedbykeith.com/',body:{append:p=>pixels.push(p)}},Image:function(){}, ...options.context};
   vm.createContext(ctx);vm.runInContext(functions,ctx);
   const next={value:''};const form={id:'inquiry-form',querySelector:q=>q.includes('_next')?next:null};
   return {ctx,next,form,pixels,advance:ms=>now+=ms,call:(fn)=>vm.runInContext(fn,ctx)};
 }
 test('consented click survives another page and return without URL reference',()=>{
  const f=fixture();f.call('captureOpenAIClick()');f.ctx.location.search='';f.ctx.location.pathname='/2022-plus-wrx-etuning.html';f.call('captureOpenAIClick()');
- f.ctx.location.pathname=f.ctx.subaruPath;f.ctx.form=f.form;f.call('prepareSubaruLead(form)');assert.equal(JSON.parse(f.ctx.sessionStorage.getItem('pending')).click,'real-click-abc');assert.match(f.next.value,/subaru_inquiry_receipt=receipt-123/);
+ f.ctx.location.pathname=f.ctx.subaruPath;f.ctx.form=f.form;f.call("recordSavedSubaruLead({detail:{inquiryId:'receipt-123',formId:form.id}})");assert.equal(JSON.parse(f.ctx.sessionStorage.getItem('pending')).click,'real-click-abc');assert.equal(JSON.parse(f.ctx.sessionStorage.getItem('pending')).eventId,'receipt-123');
 });
 test('each required consent prevents capture',()=>{for(const key of ['analytics','ads','openai']){const f=fixture({consent:{[key]:'no'}});f.call('captureOpenAIClick()');assert.equal(f.ctx.sessionStorage.getItem('click'),null);}});
 test('grant after page load permits capture',()=>{const f=fixture({consent:{openai:'no'}});f.call('captureOpenAIClick()');f.ctx.localStorage.setItem('openai','yes');f.call('captureOpenAIClick()');assert.equal(f.call('savedOpenAIClick()'),'real-click-abc');});
@@ -34,8 +34,8 @@ test('revocation clears click and pending receipt',()=>{const f=fixture();f.call
 test('one-hour expiry is not extended by revisiting same reference',()=>{const f=fixture();f.call('captureOpenAIClick()');const initial=f.ctx.sessionStorage.getItem('click');f.advance(1000);f.call('captureOpenAIClick()');assert.equal(f.ctx.sessionStorage.getItem('click'),initial);f.advance(3600000);assert.equal(f.call('savedOpenAIClick()'),'');});
 test('invalid URL reference clears saved attribution',()=>{const f=fixture();f.call('captureOpenAIClick()');f.ctx.location.search='?oppref=%3Cscript%3E';f.call('captureOpenAIClick()');assert.equal(f.ctx.sessionStorage.getItem('click'),null);});
 test('missing, malformed and future-dated storage fails closed',()=>{const f=fixture();for(const value of ['null','{bad',JSON.stringify({click:'bad value',time:10000000}),JSON.stringify({click:'valid',time:20000000})]){f.ctx.sessionStorage.setItem('click',value);assert.equal(f.call('savedOpenAIClick()'),'');}});
-test('matching receipt reports once; refresh cannot report again',()=>{const f=fixture();f.call('captureOpenAIClick()');f.ctx.form=f.form;f.call('prepareSubaruLead(form)');f.ctx.location.pathname=f.ctx.inquiryReturnPath;f.ctx.testQuery=new URLSearchParams('subaru_inquiry_receipt=receipt-123');f.call('reportSubaruLead()');f.call('reportSubaruLead()');assert.equal(f.pixels.length,1);assert.match(f.pixels[0].src,/oppref=real-click-abc/);});
-test('expired receipt and revoked consent cannot report',()=>{for(const revoke of [false,true]){const f=fixture();f.call('captureOpenAIClick()');f.ctx.form=f.form;f.call('prepareSubaruLead(form)');f.ctx.location.pathname=f.ctx.inquiryReturnPath;f.ctx.testQuery=new URLSearchParams('subaru_inquiry_receipt=receipt-123');if(revoke)f.ctx.localStorage.setItem('openai','no');else f.advance(3600001);f.call('reportSubaruLead()');assert.equal(f.pixels.length,0);}});
+test('matching receipt reports once; refresh cannot report again',()=>{const f=fixture();f.call('captureOpenAIClick()');f.ctx.form=f.form;f.call("recordSavedSubaruLead({detail:{inquiryId:'receipt-123',formId:form.id}})");f.ctx.location.pathname=f.ctx.inquiryReturnPath;f.ctx.testQuery=new URLSearchParams('subaru_inquiry_receipt=receipt-123');f.call('reportSubaruLead()');f.call('reportSubaruLead()');assert.equal(f.pixels.length,1);assert.match(f.pixels[0].src,/oppref=real-click-abc/);});
+test('expired receipt and revoked consent cannot report',()=>{for(const revoke of [false,true]){const f=fixture();f.call('captureOpenAIClick()');f.ctx.form=f.form;f.call("recordSavedSubaruLead({detail:{inquiryId:'receipt-123',formId:form.id}})");f.ctx.location.pathname=f.ctx.inquiryReturnPath;f.ctx.testQuery=new URLSearchParams('subaru_inquiry_receipt=receipt-123');if(revoke)f.ctx.localStorage.setItem('openai','no');else f.advance(3600001);f.call('reportSubaruLead()');assert.equal(f.pixels.length,0);}});
 
 test('whole script initializes and storage/pageshow revocation clears data',()=>{
  const f=fixture();const listeners={};
@@ -56,10 +56,10 @@ test('whole script initializes and storage/pageshow revocation clears data',()=>
 
  test('all verified Subaru generation forms prepare a consented lead receipt',()=>{
  for(const pathname of ['/subaru-wrx-sti-tuning.html','/2022-plus-wrx-etuning.html','/2015-2021-wrx-etuning.html','/ej-wrx-sti-etuning.html']){
- const f=fixture({context:{location:{pathname,search:'?oppref=real-click-abc'}}});f.call('captureOpenAIClick()');f.ctx.form=f.form;f.call('prepareSubaruLead(form)');assert.match(f.next.value,/subaru_inquiry_receipt=receipt-123/);
+ const f=fixture({context:{location:{origin:'https://www.tunedbykeith.com',pathname,search:'?oppref=real-click-abc'}}});f.call('captureOpenAIClick()');f.ctx.form=f.form;f.call("recordSavedSubaruLead({detail:{inquiryId:'receipt-123',formId:form.id}})");assert.equal(JSON.parse(f.ctx.sessionStorage.getItem('pending')).eventId,'receipt-123');
  }});
  test('generic, non-Subaru and unknown forms cannot become Subaru leads',()=>{
  for(const pathname of ['/','/index.html','/shop.html','/porsche-tuning.html','/unknown.html']){
- const f=fixture({context:{location:{pathname,search:'?oppref=real-click-abc'}}});f.call('captureOpenAIClick()');f.ctx.form=f.form;f.call('prepareSubaruLead(form)');assert.equal(f.ctx.sessionStorage.getItem('pending'),null);
- }const f=fixture();f.call('captureOpenAIClick()');f.form.id='other-form';f.ctx.form=f.form;f.call('prepareSubaruLead(form)');assert.equal(f.ctx.sessionStorage.getItem('pending'),null);
+ const f=fixture({context:{location:{origin:'https://www.tunedbykeith.com',pathname,search:'?oppref=real-click-abc'}}});f.call('captureOpenAIClick()');f.ctx.form=f.form;f.call("recordSavedSubaruLead({detail:{inquiryId:'receipt-123',formId:form.id}})");assert.equal(f.ctx.sessionStorage.getItem('pending'),null);
+ }const f=fixture();f.call('captureOpenAIClick()');f.form.id='other-form';f.ctx.form=f.form;f.call("recordSavedSubaruLead({detail:{inquiryId:'receipt-123',formId:form.id}})");assert.equal(f.ctx.sessionStorage.getItem('pending'),null);
  });
