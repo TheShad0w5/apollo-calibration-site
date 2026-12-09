@@ -19,6 +19,11 @@
     try{const saved=JSON.parse(sessionStorage.getItem(storageKey)||'null');if(saved?.fingerprint===fingerprint&&Date.now()-saved.time<86400000)submissionId=saved.id;sessionStorage.setItem(storageKey,JSON.stringify({id:submissionId,fingerprint,time:Date.now()}));}catch{}
    }
    fields.set('submission_id',submissionId);button.disabled=true;status.textContent='Saving your inquiry…';
+   // Reuse the existing anonymous, revocable measurement context. Saving a
+   // form never qualifies it. Tokens never enter email, URLs or form details.
+   const preparation={};
+   window.dispatchEvent(new CustomEvent('tuning_inquiry_prepare',{detail:preparation}));
+   try{const token=await preparation.measurement;if(/^[a-f0-9]{64}$/.test(token||'')){fields.set('measurement_token',token);fields.set('measurement_ads','yes');}}catch{}
    try{
     const response=await fetch(form.action,{method:'POST',body:fields,headers:{Accept:'application/json'}});
     const result=await response.json();

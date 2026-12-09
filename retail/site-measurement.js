@@ -537,6 +537,11 @@
 
   }
 
+  window.addEventListener('tuning_inquiry_prepare', event => {
+    if (!event.detail || !openAIMeasurementAllowed() || !purchaseGranted()) return;
+    event.detail.measurement = purchaseContext().then(token => openAIMeasurementAllowed() && purchaseGranted() ? token : null);
+  });
+
   function confirmation() {
 
     if (location.pathname !== '/inquiry-received.html' || choice !== 'yes') return;
@@ -634,7 +639,7 @@
 
   panel.hidden = !needsMeasurementChoice();
 
-  panel.innerHTML = '<p class="tbk-consent-intro"><strong>Optional measurement</strong><br>Choose whether to allow analytics and ad measurement.</p><details><summary>Details and optional session replay</summary><p>Analytics measures visits, contact actions and confirmed purchases. Purchase reporting uses the service, amount and an anonymous transaction reference; private order pages stay untagged. Optional ad measurement uses Google click identifiers and cookies. For ChatGPT ad visits, it sends OpenAI the ad click reference and a completed Subaru inquiry event. No message contents are sent; personalized ads stay off. <a href="/privacy.html">Privacy details</a></p></details><button type="button" data-choice="yes">Analytics only</button><button type="button" data-choice="ads">Analytics + ad measurement</button><button type="button" data-choice="no">No thanks</button>';
+  panel.innerHTML = '<p class="tbk-consent-intro"><strong>Optional measurement</strong><br>Choose whether to allow analytics and ad measurement.</p><details><summary>Details and optional session replay</summary><p>Analytics measures visits, contact actions and confirmed purchases. With ad measurement enabled, an anonymous reference can link a saved inquiry to a manually reviewed qualified lead for up to seven days. Spam is never qualified automatically. Purchase reporting uses the service, amount and an anonymous transaction reference; private order pages stay untagged. Optional ad measurement uses Google click identifiers and cookies. For ChatGPT ad visits, it sends OpenAI the ad click reference and a completed Subaru inquiry event. No message contents are sent; personalized ads stay off. <a href="/privacy.html">Privacy details</a></p></details><button type="button" data-choice="yes">Analytics only</button><button type="button" data-choice="ads">Analytics + ad measurement</button><button type="button" data-choice="no">No thanks</button>';
 
   if (choice === 'yes' && !panel.hidden) panel.querySelector('.tbk-consent-intro').append(' Please review the updated options, including confirmed purchase measurement.');
 
