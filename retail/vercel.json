@@ -354,5 +354,19 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/dyno/report/:id",
+      "destination": "https://tbk-store-production.keith-787.workers.dev/dyno/report/:id"
+    },
+    {
+      "source": "/dyno/sheet.js",
+      "destination": "https://tbk-store-production.keith-787.workers.dev/dyno/sheet.js"
+    },
+    {
+      "source": "/dyno/sheet.css",
+      "destination": "https://tbk-store-production.keith-787.workers.dev/dyno/sheet.css"
+    }
   ]
 }
