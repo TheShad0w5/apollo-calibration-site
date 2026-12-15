@@ -49,8 +49,8 @@ export async function reviewInquiry(req,env,{admin,setupInquiries,send=fetch}){
  if(!row)return reply({error:'Inquiry not found'},404);
  if(body.state==='qualified'&&(isInternalLead(JSON.parse(row.details))||await env.DB.prepare('SELECT id FROM tuning_inquiry_archive WHERE id=?').bind(id).first()))return reply({error:'Test, owner and archived inquiries cannot qualify.'},409);
  await env.DB.prepare('INSERT INTO tuning_inquiry_review(id,state,human,relevant,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state,human=excluded.human,relevant=excluded.relevant,updated_at=excluded.updated_at').bind(id,body.state,body.human===true?1:0,body.relevant===true?1:0,epoch()).run();
- const saved=await env.DB.prepare('SELECT state,human,relevant FROM tuning_inquiry_review WHERE id=?').bind(id).first();
+ const saved=await env.DB.prepare('SELECT state,human,relevant,updated_at FROM tuning_inquiry_review WHERE id=?').bind(id).first();
  if(saved?.state!==body.state)return reply({error:'Review was not saved'},503);
  const reporting=body.state==='qualified'?await reportQualifiedLead(env,id,{send}):'not_sent';
- return reply({id,state:saved.state,reporting,note:reporting==='accepted'?'GA4 accepted the request; attribution is not yet proven.':reporting==='excluded'?'Review saved. No eligible consented measurement context; no event sent.':reporting==='unknown'?'Delivery outcome unknown. Do not resend.':'Review saved. Changing a review does not retract an event already reported.'});
+ return reply({id,state:saved.state,reviewed_at:saved.updated_at,reporting,note:reporting==='accepted'?'GA4 accepted the request; attribution is not yet proven.':reporting==='excluded'?'Review saved. No eligible consented measurement context; no event sent.':reporting==='unknown'?'Delivery outcome unknown. Do not resend.':'Review saved. Changing a review does not retract an event already reported.'});
 }
