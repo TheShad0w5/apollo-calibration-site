@@ -3,8 +3,11 @@
 .downloads-page .download-feature{display:grid;grid-template-columns:minmax(130px,220px) minmax(0,1fr);gap:clamp(1.25rem,4vw,3.5rem);align-items:center;border-block:1px solid var(--line)}
 .download-feature img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
 .downloads-page .install-link{margin-top:1rem}
-.download-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem;margin-top:1.4rem}
+.download-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.4rem}
 .download-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-top:3px solid #FF6A00;border-radius:5px;padding:1.25rem;background:#14253a}
 .download-card h3{margin:0 0 .5rem}.download-card p{flex:1}
 .download-card a,.install-link a{text-underline-offset:.18em}
 @media(max-width:540px){.downloads-page .download-feature{grid-template-columns:1fr}.download-feature img{width:144px}.download-feature .button{white-space:normal}}
+
+@media(max-width:1000px){.download-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.download-grid{grid-template-columns:minmax(0,1fr)}}
