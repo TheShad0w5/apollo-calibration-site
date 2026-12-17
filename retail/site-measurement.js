@@ -537,9 +537,14 @@
 
   }
 
+  // Google qualified-lead reporting follows its own consent. Declining
+  // OpenAI ad measurement must not disable an independently allowed channel.
+  function leadMeasurementAllowed() {
+    try { return purchaseGranted() && adsChoice === 'yes' && localStorage.getItem(adsKey) === 'yes'; } catch { return false; }
+  }
   window.addEventListener('tuning_inquiry_prepare', event => {
-    if (!event.detail || !openAIMeasurementAllowed() || !purchaseGranted()) return;
-    event.detail.measurement = purchaseContext().then(token => openAIMeasurementAllowed() && purchaseGranted() ? token : null);
+    if (!event.detail || !leadMeasurementAllowed()) return;
+    event.detail.measurement = purchaseContext().then(token => leadMeasurementAllowed() ? token : null);
   });
 
   function confirmation() {
