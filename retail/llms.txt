@@ -89,6 +89,8 @@ Last reviewed: December 8, 2026. The service pages and policies remain the sourc
 
 ## Preparation and policies
 
+- [Downloads](https://www.tunedbykeith.com/downloads/): Customer preparation guides, readiness checklist and the Accessport startup image; private calibration files remain on the customer order page.
+
 - [Prepare for tuning](https://www.tunedbykeith.com/prepare-for-tuning-consultation.html): Mechanical readiness, logging and downloadable customer guides.
 - [Subaru datalogging guide](https://www.tunedbykeith.com/downloads/subaru-datalogging-guide.pdf): PDF reference; requested channels depend on the specific setup.
 - [Subaru tuning process](https://www.tunedbykeith.com/downloads/subaru-etuning-process.pdf): PDF explanation of the revision process.
