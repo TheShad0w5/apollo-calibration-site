@@ -211,7 +211,7 @@
 
   const pendingKey = 'tbk-inquiry-pending';
 
-  const purchaseConsentKey='tbk-purchase-measurement-v1',purchaseTokensKey='tbk-purchase-context-tokens';
+  const purchaseConsentKey='tbk-purchase-measurement-v1',purchaseAdsConsentKey='tbk-purchase-ad-consent-v1',purchaseTokensKey='tbk-purchase-context-tokens';
 
   const purchaseEndpoint='https://tbk-store-production.keith-787.workers.dev/api/analytics-context';
 
@@ -491,7 +491,7 @@
 
     // An older analytics choice does not grant the newer purchase measurement permission.
 
-    try { return localStorage.getItem(purchaseConsentKey) === null; } catch { return false; }
+    try { return localStorage.getItem(purchaseConsentKey) === null || (adsChoice === 'yes' && localStorage.getItem(purchaseAdsConsentKey) === null); } catch { return false; }
 
   }
 
@@ -514,7 +514,7 @@
   }
 
   function purchaseAdsGranted(){
-    try{return purchaseGranted()&&adsChoice==='yes'&&localStorage.getItem(adsKey)==='yes';}catch{return false;}
+    try{return purchaseGranted()&&adsChoice==='yes'&&localStorage.getItem(adsKey)==='yes'&&localStorage.getItem(purchaseAdsConsentKey)==='yes';}catch{return false;}
   }
 
   async function restrictPurchaseAds(tokens=savedPurchaseTokens()){
@@ -535,7 +535,7 @@
     try{
 
       const ad_measurement=purchaseAdsGranted();
-      const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({analytics:true,ad_measurement,version:'purchase-v1',client_id:String(client_id),session_id:String(session_id),is_test:false,is_owner:false,privacy_signal:false}),signal:AbortSignal.timeout(900)});
+      const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({analytics:true,ad_measurement,ad_measurement_version:ad_measurement?'purchase-ads-v1':undefined,version:'purchase-v1',client_id:String(client_id),session_id:String(session_id),is_test:false,is_owner:false,privacy_signal:false}),signal:AbortSignal.timeout(900)});
 
       if(!r.ok)return null;const data=await r.json();if(!/^[a-f0-9]{64}$/.test(data.token||''))return null;
 
@@ -659,9 +659,9 @@
 
   panel.hidden = !needsMeasurementChoice();
 
-  panel.innerHTML = '<p class="tbk-consent-intro"><strong>Optional measurement</strong><br>Choose whether to allow analytics and ad measurement.</p><details><summary>Details and optional session replay</summary><p>Analytics measures visits, contact actions and confirmed purchases. With ad measurement enabled, an anonymous reference can link a saved inquiry to a manually reviewed qualified lead for up to seven days. Spam is never qualified automatically. Purchase reporting uses the service, amount and an anonymous transaction reference; private order pages stay untagged. Optional ad measurement uses Google click identifiers and cookies. For ChatGPT ad visits, it sends OpenAI the ad click reference and a completed Subaru inquiry event. No message contents are sent; personalized ads stay off. <a href="/privacy.html">Privacy details</a></p></details><button type="button" data-choice="yes">Analytics only</button><button type="button" data-choice="ads">Analytics + ad measurement</button><button type="button" data-choice="no">No thanks</button>';
+  panel.innerHTML = '<p class="tbk-consent-intro"><strong>Optional measurement</strong><br>Choose optional analytics. Ad measurement can also connect confirmed purchases to ad visits.</p><details><summary>Details and optional session replay</summary><p>Analytics measures visits, contact actions and confirmed purchases. With ad measurement enabled, an anonymous reference can link a saved inquiry to a manually reviewed qualified lead for up to seven days. Spam is never qualified automatically. Purchase reporting uses the service, amount and an anonymous transaction reference; private order pages stay untagged. Optional ad measurement uses Google click identifiers and cookies. For ChatGPT ad visits, it sends OpenAI the ad click reference and a completed Subaru inquiry event. Purchase ad reporting requires a fresh choice here; older permissions do not enable it. No message contents are sent; personalized ads stay off. <a href="/privacy.html">Privacy details</a></p></details><button type="button" data-choice="yes">Analytics only</button><button type="button" data-choice="ads">Analytics + ad measurement</button><button type="button" data-choice="no">No thanks</button>';
 
-  if (choice === 'yes' && !panel.hidden) panel.querySelector('.tbk-consent-intro').append(' Please review the updated options, including confirmed purchase measurement.');
+  if (choice === 'yes' && !panel.hidden) panel.querySelector('.tbk-consent-intro').append(' Please review the updated choice: purchase ad reporting stays off unless you choose Analytics + ad measurement again.');
 
   const replayLabel = document.createElement('label');
 
@@ -699,7 +699,7 @@
 
     try { localStorage.setItem(replayKey, replayChoice); localStorage.setItem(key, choice); localStorage.setItem(adsKey, adsChoice); } catch {}
 
-    try{localStorage.setItem(purchaseConsentKey,choice==='yes'?'yes':'no');}catch{}
+    try{localStorage.setItem(purchaseConsentKey,choice==='yes'?'yes':'no');localStorage.setItem(purchaseAdsConsentKey,adsChoice==='yes'?'yes':'no');}catch{}
 
     try {
 
@@ -889,7 +889,7 @@
   }
 
   window.addEventListener('storage',e=>{
-    if(e.key===null||[key,purchaseConsentKey,adsKey,ownerKey].includes(e.key)){
+    if(e.key===null||[key,purchaseConsentKey,purchaseAdsConsentKey,adsKey,ownerKey].includes(e.key)){
       if(!purchaseGranted())void revokePurchaseContexts();
       else if(!purchaseAdsGranted())void restrictPurchaseAds();
     }
