@@ -505,11 +505,11 @@
 
   async function revokePurchaseContexts(){
 
-    const tokens=savedPurchaseTokens();const remaining=[];
+    const tokens=savedPurchaseTokens();const revoked=new Set();
 
-    await Promise.all(tokens.map(async token=>{try{const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'revoke',token}),signal:AbortSignal.timeout(1500)});if(!r.ok)remaining.push(token);}catch{remaining.push(token);}}));
+    await Promise.all(tokens.map(async token=>{try{const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'revoke',token}),signal:AbortSignal.timeout(1500)});if(r.ok)revoked.add(token);}catch{}}));
 
-    try{sessionStorage.setItem(purchaseTokensKey,JSON.stringify(remaining));}catch{}
+    try{sessionStorage.setItem(purchaseTokensKey,JSON.stringify(savedPurchaseTokens().filter(token=>!revoked.has(token))));}catch{}
 
   }
 
