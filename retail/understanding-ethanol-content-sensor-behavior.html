@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Understanding Ethanol Content Sensor Behavior | Tuned by Keith</title><meta name="description" content="Understanding ethanol content sensor behavior including flex fuel blending, sensor filtering, fuel temperature interaction, CAN integration, and ECU calibration strategy."><link rel="canonical" href="https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article"><meta property="og:title" content="Understanding Ethanol Content Sensor Behavior | Tuned by Keith"><meta property="og:description" content="Understanding ethanol content sensor behavior including flex fuel blending, sensor filtering, fuel temperature interaction, CAN integration, and ECU calibration strategy."><meta property="og:url" content="https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html"><meta property="og:site_name" content="Tuned by Keith"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/etuning.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.tunedbykeith.com/#business","name":"Tuned by Keith","url":"https://www.tunedbykeith.com/","email":"keith@tunedbykeith.com","founder":{"@id":"https://www.tunedbykeith.com/about-keith-fields.html#keith"},"alternateName":"Tuned by Keith","brand":{"@type":"Brand","name":"Tuned by Keith","url":"https://www.tunedbykeith.com/"}},{"@type":"Person","@id":"https://www.tunedbykeith.com/about-keith-fields.html#keith","name":"Keith Fields","url":"https://www.tunedbykeith.com/about-keith-fields.html","jobTitle":"ECU calibration specialist","worksFor":{"@id":"https://www.tunedbykeith.com/#business"},"description":"More than 20 years of calibration experience and over 14,000 vehicles tuned since 2005."},{"@type":"WebSite","@id":"https://www.tunedbykeith.com/#website","name":"Tuned by Keith","url":"https://www.tunedbykeith.com/","publisher":{"@id":"https://www.tunedbykeith.com/#business"}},{"@type":"Article","@id":"https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html#page","url":"https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html","name":"Understanding Ethanol Content Sensor Behavior | Tuned by Keith","description":"Understanding ethanol content sensor behavior including flex fuel blending, sensor filtering, fuel temperature interaction, CAN integration, and ECU calibration strategy.","isPartOf":{"@id":"https://www.tunedbykeith.com/#website"},"headline":"Understanding Ethanol Content Sensor Behavior","author":{"@id":"https://www.tunedbykeith.com/about-keith-fields.html#keith"},"publisher":{"@id":"https://www.tunedbykeith.com/#business"},"mainEntityOfPage":"https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.tunedbykeith.com/"},{"@type":"ListItem","position":2,"name":"Knowledge base","item":"https://www.tunedbykeith.com/knowledge-base.html"},{"@type":"ListItem","position":3,"name":"Understanding Ethanol Content Sensor Behavior","item":"https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html"}]}]}</script><link rel="stylesheet" href="/tbk-brand.css?v=20261022"><link rel="stylesheet" href="/site-polish.css?v=20261128-purchase"><link rel="stylesheet" href="/technical-library.css"><meta property="og:image" content="https://www.tunedbykeith.com/assets/brand/social-cover.jpg"><meta property="og:image:alt" content="Tuned by Keith — ECU calibration and engine-management support"><meta name="twitter:image" content="https://www.tunedbykeith.com/assets/brand/social-cover.jpg"><meta name="twitter:image:alt" content="Tuned by Keith — ECU calibration and engine-management support"><link rel="stylesheet" href="/site-journeys.css?v=20261201-visual2"></head><body class="tbk-brand technical-library"><a class="skip" href="#main">Skip to content</a><header class="tbk-static-header"><a class="brand" href="/" aria-label="Tuned by Keith — home"><img src="/assets/brand/keith-logo.svg" alt="Tuned by Keith" width="96" height="96"></a><nav class="tbk-desktop-navigation" aria-label="Main navigation"><details class="tbk-services-menu"><summary>Services <span aria-hidden="true">⌄</span></summary><div class="tbk-services-panel"><a href="/shop.html">All services &amp; pricing</a><a href="/existing-order.html">Existing orders &amp; payments</a><details class="tbk-honda-menu tbk-platform-menu"><summary>Subaru &amp; Toyota / Scion</summary><a href="/subaru-wrx-sti-tuning.html">Subaru tuning overview</a><a href="/ej-wrx-sti-etuning.html">EJ WRX &amp; STI</a><a href="/2015-2021-wrx-etuning.html">2015–2021 WRX · FA20</a><a href="/2022-plus-wrx-etuning.html">2022+ WRX · FA24</a><a href="/ecutek-brz-tuning.html">BRZ, FR-S, 86 &amp; GR86 · EcuTek</a><a href="/cobb-custom-tuning.html#make-toyota">Toyota trucks &amp; SUVs · COBB</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>Nissan</summary><a href="/nissan-gtr-tuning.html">R35 GT-R · COBB</a><a href="/skyline-haltech-tuning.html">Skyline · Haltech</a></details><a href="/volkswagen-tuning.html">Volkswagen · Golf, GTI, GLI &amp; Golf R</a><a href="/audi-tuning.html">Audi · supported COBB models</a><a href="/ford-tuning.html">Ford · Focus, Fiesta &amp; Raptor</a><a href="/porsche-tuning.html">Porsche · modern &amp; vintage</a><details class="tbk-honda-menu tbk-platform-menu"><summary>Honda &amp; Acura</summary><a href="/honda-tuning.html">Honda &amp; Acura overview</a><a href="/honda-tuning.html#cobb">COBB Accessport</a><a href="/honda-tuning.html#flashpro">Hondata FlashPro</a><a href="/honda-tuning.html#hondata">Hondata KPro &amp; s300</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>BMW, Mazda &amp; Mitsubishi</summary><a href="/cobb-custom-tuning.html#make-bmw">BMW · supported COBB models</a><a href="/cobb-custom-tuning.html#make-mazda">Mazda · Mazdaspeed3 &amp; 6</a><a href="/cobb-custom-tuning.html#make-mitsubishi">Mitsubishi · Evo X</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>Standalone ECU tuning</summary><a href="/standalone-ecu-tuning.html">All standalone projects</a><a href="/haltech-tuning.html">Haltech</a><a href="/link-ecu-tuning.html">Link ECU</a><a href="/motec-tuning.html">MoTeC</a><a href="/emtron-tuning.html">Emtron</a><a href="/knowledge/maxxecu.html">MaxxECU</a></details><a href="/cobb-custom-tuning.html">COBB tuning overview</a><a href="/dyno-tuning/">Dyno &amp; travel tuning</a></div></details><a href="/media.html">Builds &amp; results</a><a href="/tuning-knowledge.html">Tuning knowledge</a><a href="/about-keith-fields.html">About Keith</a><a class="button small" href="/shop.html#service-menu">Buy tuning</a></nav><details class="tbk-native-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><details class="tbk-services-menu"><summary>Services <span aria-hidden="true">⌄</span></summary><div class="tbk-services-panel"><a href="/shop.html">All services &amp; pricing</a><a href="/existing-order.html">Existing orders &amp; payments</a><details class="tbk-honda-menu tbk-platform-menu"><summary>Subaru &amp; Toyota / Scion</summary><a href="/subaru-wrx-sti-tuning.html">Subaru tuning overview</a><a href="/ej-wrx-sti-etuning.html">EJ WRX &amp; STI</a><a href="/2015-2021-wrx-etuning.html">2015–2021 WRX · FA20</a><a href="/2022-plus-wrx-etuning.html">2022+ WRX · FA24</a><a href="/ecutek-brz-tuning.html">BRZ, FR-S, 86 &amp; GR86 · EcuTek</a><a href="/cobb-custom-tuning.html#make-toyota">Toyota trucks &amp; SUVs · COBB</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>Nissan</summary><a href="/nissan-gtr-tuning.html">R35 GT-R · COBB</a><a href="/skyline-haltech-tuning.html">Skyline · Haltech</a></details><a href="/volkswagen-tuning.html">Volkswagen · Golf, GTI, GLI &amp; Golf R</a><a href="/audi-tuning.html">Audi · supported COBB models</a><a href="/ford-tuning.html">Ford · Focus, Fiesta &amp; Raptor</a><a href="/porsche-tuning.html">Porsche · modern &amp; vintage</a><details class="tbk-honda-menu tbk-platform-menu"><summary>Honda &amp; Acura</summary><a href="/honda-tuning.html">Honda &amp; Acura overview</a><a href="/honda-tuning.html#cobb">COBB Accessport</a><a href="/honda-tuning.html#flashpro">Hondata FlashPro</a><a href="/honda-tuning.html#hondata">Hondata KPro &amp; s300</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>BMW, Mazda &amp; Mitsubishi</summary><a href="/cobb-custom-tuning.html#make-bmw">BMW · supported COBB models</a><a href="/cobb-custom-tuning.html#make-mazda">Mazda · Mazdaspeed3 &amp; 6</a><a href="/cobb-custom-tuning.html#make-mitsubishi">Mitsubishi · Evo X</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>Standalone ECU tuning</summary><a href="/standalone-ecu-tuning.html">All standalone projects</a><a href="/haltech-tuning.html">Haltech</a><a href="/link-ecu-tuning.html">Link ECU</a><a href="/motec-tuning.html">MoTeC</a><a href="/emtron-tuning.html">Emtron</a><a href="/knowledge/maxxecu.html">MaxxECU</a></details><a href="/cobb-custom-tuning.html">COBB tuning overview</a><a href="/dyno-tuning/">Dyno &amp; travel tuning</a></div></details><a href="/media.html">Builds &amp; results</a><a href="/tuning-knowledge.html">Tuning knowledge</a><a href="/about-keith-fields.html">About Keith</a><a class="button small" href="/shop.html#service-menu">Buy tuning</a></nav></details></header><main id="main" class="article-body"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/knowledge-base.html">Knowledge base</a><span>/</span><span aria-current="page">Understanding Ethanol Content Sensor Behavior</span></nav>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Understanding Ethanol Content Sensor Behavior | Tuned by Keith</title><meta name="description" content="Understand flex-fuel sensor frequency, fuel temperature, refueling delay and CAN input limits, with practical checks and manufacturer references."><link rel="canonical" href="https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="article"><meta property="og:title" content="Understanding Ethanol Content Sensor Behavior | Tuned by Keith"><meta property="og:description" content="Understand flex-fuel sensor frequency, fuel temperature, refueling delay and CAN input limits, with practical checks and manufacturer references."><meta property="og:url" content="https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html"><meta property="og:site_name" content="Tuned by Keith"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/etuning.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.tunedbykeith.com/#business","name":"Tuned by Keith","url":"https://www.tunedbykeith.com/","email":"keith@tunedbykeith.com","founder":{"@id":"https://www.tunedbykeith.com/about-keith-fields.html#keith"},"alternateName":"Tuned by Keith","brand":{"@type":"Brand","name":"Tuned by Keith","url":"https://www.tunedbykeith.com/"}},{"@type":"Person","@id":"https://www.tunedbykeith.com/about-keith-fields.html#keith","name":"Keith Fields","url":"https://www.tunedbykeith.com/about-keith-fields.html","jobTitle":"ECU calibration specialist","worksFor":{"@id":"https://www.tunedbykeith.com/#business"},"description":"More than 20 years of calibration experience and over 14,000 vehicles tuned since 2005."},{"@type":"WebSite","@id":"https://www.tunedbykeith.com/#website","name":"Tuned by Keith","url":"https://www.tunedbykeith.com/","publisher":{"@id":"https://www.tunedbykeith.com/#business"}},{"@type":"Article","@id":"https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html#page","url":"https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html","name":"Understanding Ethanol Content Sensor Behavior | Tuned by Keith","description":"Understand flex-fuel sensor frequency, fuel temperature, refueling delay and CAN input limits, with practical checks and manufacturer references.","isPartOf":{"@id":"https://www.tunedbykeith.com/#website"},"headline":"Understanding Ethanol Content Sensor Behavior","author":{"@id":"https://www.tunedbykeith.com/about-keith-fields.html#keith"},"publisher":{"@id":"https://www.tunedbykeith.com/#business"},"mainEntityOfPage":"https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html","dateModified":"2026-12-18T07:23:02Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.tunedbykeith.com/"},{"@type":"ListItem","position":2,"name":"Knowledge base","item":"https://www.tunedbykeith.com/knowledge-base.html"},{"@type":"ListItem","position":3,"name":"Understanding Ethanol Content Sensor Behavior","item":"https://www.tunedbykeith.com/understanding-ethanol-content-sensor-behavior.html"}]}]}</script><link rel="stylesheet" href="/tbk-brand.css?v=20261022"><link rel="stylesheet" href="/site-polish.css?v=20261128-purchase"><link rel="stylesheet" href="/technical-library.css"><meta property="og:image" content="https://www.tunedbykeith.com/assets/brand/social-cover.jpg"><meta property="og:image:alt" content="Tuned by Keith — ECU calibration and engine-management support"><meta name="twitter:image" content="https://www.tunedbykeith.com/assets/brand/social-cover.jpg"><meta name="twitter:image:alt" content="Tuned by Keith — ECU calibration and engine-management support"><link rel="stylesheet" href="/site-journeys.css?v=20261201-visual2"></head><body class="tbk-brand technical-library"><a class="skip" href="#main">Skip to content</a><header class="tbk-static-header"><a class="brand" href="/" aria-label="Tuned by Keith — home"><img src="/assets/brand/keith-logo.svg" alt="Tuned by Keith" width="96" height="96"></a><nav class="tbk-desktop-navigation" aria-label="Main navigation"><details class="tbk-services-menu"><summary>Services <span aria-hidden="true">⌄</span></summary><div class="tbk-services-panel"><a href="/shop.html">All services &amp; pricing</a><a href="/existing-order.html">Existing orders &amp; payments</a><details class="tbk-honda-menu tbk-platform-menu"><summary>Subaru &amp; Toyota / Scion</summary><a href="/subaru-wrx-sti-tuning.html">Subaru tuning overview</a><a href="/ej-wrx-sti-etuning.html">EJ WRX &amp; STI</a><a href="/2015-2021-wrx-etuning.html">2015–2021 WRX · FA20</a><a href="/2022-plus-wrx-etuning.html">2022+ WRX · FA24</a><a href="/ecutek-brz-tuning.html">BRZ, FR-S, 86 &amp; GR86 · EcuTek</a><a href="/cobb-custom-tuning.html#make-toyota">Toyota trucks &amp; SUVs · COBB</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>Nissan</summary><a href="/nissan-gtr-tuning.html">R35 GT-R · COBB</a><a href="/skyline-haltech-tuning.html">Skyline · Haltech</a></details><a href="/volkswagen-tuning.html">Volkswagen · Golf, GTI, GLI &amp; Golf R</a><a href="/audi-tuning.html">Audi · supported COBB models</a><a href="/ford-tuning.html">Ford · Focus, Fiesta &amp; Raptor</a><a href="/porsche-tuning.html">Porsche · modern &amp; vintage</a><details class="tbk-honda-menu tbk-platform-menu"><summary>Honda &amp; Acura</summary><a href="/honda-tuning.html">Honda &amp; Acura overview</a><a href="/honda-tuning.html#cobb">COBB Accessport</a><a href="/honda-tuning.html#flashpro">Hondata FlashPro</a><a href="/honda-tuning.html#hondata">Hondata KPro &amp; s300</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>BMW, Mazda &amp; Mitsubishi</summary><a href="/cobb-custom-tuning.html#make-bmw">BMW · supported COBB models</a><a href="/cobb-custom-tuning.html#make-mazda">Mazda · Mazdaspeed3 &amp; 6</a><a href="/cobb-custom-tuning.html#make-mitsubishi">Mitsubishi · Evo X</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>Standalone ECU tuning</summary><a href="/standalone-ecu-tuning.html">All standalone projects</a><a href="/haltech-tuning.html">Haltech</a><a href="/link-ecu-tuning.html">Link ECU</a><a href="/motec-tuning.html">MoTeC</a><a href="/emtron-tuning.html">Emtron</a><a href="/knowledge/maxxecu.html">MaxxECU</a></details><a href="/cobb-custom-tuning.html">COBB tuning overview</a><a href="/dyno-tuning/">Dyno &amp; travel tuning</a></div></details><a href="/media.html">Builds &amp; results</a><a href="/tuning-knowledge.html">Tuning knowledge</a><a href="/about-keith-fields.html">About Keith</a><a class="button small" href="/shop.html#service-menu">Buy tuning</a></nav><details class="tbk-native-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><details class="tbk-services-menu"><summary>Services <span aria-hidden="true">⌄</span></summary><div class="tbk-services-panel"><a href="/shop.html">All services &amp; pricing</a><a href="/existing-order.html">Existing orders &amp; payments</a><details class="tbk-honda-menu tbk-platform-menu"><summary>Subaru &amp; Toyota / Scion</summary><a href="/subaru-wrx-sti-tuning.html">Subaru tuning overview</a><a href="/ej-wrx-sti-etuning.html">EJ WRX &amp; STI</a><a href="/2015-2021-wrx-etuning.html">2015–2021 WRX · FA20</a><a href="/2022-plus-wrx-etuning.html">2022+ WRX · FA24</a><a href="/ecutek-brz-tuning.html">BRZ, FR-S, 86 &amp; GR86 · EcuTek</a><a href="/cobb-custom-tuning.html#make-toyota">Toyota trucks &amp; SUVs · COBB</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>Nissan</summary><a href="/nissan-gtr-tuning.html">R35 GT-R · COBB</a><a href="/skyline-haltech-tuning.html">Skyline · Haltech</a></details><a href="/volkswagen-tuning.html">Volkswagen · Golf, GTI, GLI &amp; Golf R</a><a href="/audi-tuning.html">Audi · supported COBB models</a><a href="/ford-tuning.html">Ford · Focus, Fiesta &amp; Raptor</a><a href="/porsche-tuning.html">Porsche · modern &amp; vintage</a><details class="tbk-honda-menu tbk-platform-menu"><summary>Honda &amp; Acura</summary><a href="/honda-tuning.html">Honda &amp; Acura overview</a><a href="/honda-tuning.html#cobb">COBB Accessport</a><a href="/honda-tuning.html#flashpro">Hondata FlashPro</a><a href="/honda-tuning.html#hondata">Hondata KPro &amp; s300</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>BMW, Mazda &amp; Mitsubishi</summary><a href="/cobb-custom-tuning.html#make-bmw">BMW · supported COBB models</a><a href="/cobb-custom-tuning.html#make-mazda">Mazda · Mazdaspeed3 &amp; 6</a><a href="/cobb-custom-tuning.html#make-mitsubishi">Mitsubishi · Evo X</a></details><details class="tbk-honda-menu tbk-platform-menu"><summary>Standalone ECU tuning</summary><a href="/standalone-ecu-tuning.html">All standalone projects</a><a href="/haltech-tuning.html">Haltech</a><a href="/link-ecu-tuning.html">Link ECU</a><a href="/motec-tuning.html">MoTeC</a><a href="/emtron-tuning.html">Emtron</a><a href="/knowledge/maxxecu.html">MaxxECU</a></details><a href="/cobb-custom-tuning.html">COBB tuning overview</a><a href="/dyno-tuning/">Dyno &amp; travel tuning</a></div></details><a href="/media.html">Builds &amp; results</a><a href="/tuning-knowledge.html">Tuning knowledge</a><a href="/about-keith-fields.html">About Keith</a><a class="button small" href="/shop.html#service-menu">Buy tuning</a></nav></details></header><main id="main" class="article-body"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/knowledge-base.html">Knowledge base</a><span>/</span><span aria-current="page">Understanding Ethanol Content Sensor Behavior</span></nav>
 
   <div class="container hero">
 
@@ -11,7 +11,7 @@
       <span class="gold">
         Ethanol Content Sensor Behavior
       </span>
-    </h1><p class="article-byline">By <a href="https://www.tunedbykeith.com/about-keith-fields.html">Keith Fields</a> · Tuned by Keith</p>
+    </h1><p class="article-byline">By <a href="https://www.tunedbykeith.com/about-keith-fields.html">Keith Fields</a> · Tuned by Keith · Updated <time datetime="2026-12-18">December 18, 2026</time></p>
 
     <p class="hero-copy">
       Ethanol content sensors are a critical part
@@ -29,33 +29,7 @@
 
   </div>
 
-  <section>
-    <div class="container">
-
-      <div class="feature">
-
-        <div class="eyebrow">
-          What the Sensor Actually Measures
-        </div>
-
-        <h2 class="gold">
-          Ethanol Sensors Estimate Fuel Composition Electrically.
-        </h2>
-
-        <p>
-          Most flex fuel sensors determine ethanol percentage
-          by measuring electrical characteristics of the fuel flowing through the sensor.
-        </p>
-
-        <p>
-          The ECU then uses this ethanol-content data
-          to modify multiple calibration strategies simultaneously.
-        </p>
-
-      </div>
-
-    </div>
-  </section>
+  <section><div class="container"><div class="section-head"><h2>Two measurements, one signal.</h2><p class="section-intro">Confirm the sensor part number before interpreting its output.</p></div><div class="feature"><p>Common Continental-style flex-fuel sensors encode ethanol content as signal frequency and fuel temperature as pulse width on the same wire. Those are separate measurements, not two names for the same reading.</p><p>For example, <a href="https://linkecu.com/collections/fluid-sensors/products/ethanol-content-sensor-ecs" target="_blank" rel="noopener noreferrer">Link’s ECS specification ↗</a> maps 50–150 Hz to 0–100% ethanol. With that particular linear calibration, 80 Hz represents 30% ethanol. This is a decoding example, not a calibration to copy to an unidentified sensor.</p><p>Use the exact sensor datasheet and ECU help for input type, power, grounding, pull-up and calibration. An ethanol display that looks plausible does not prove the wiring or fault handling is correct.</p></div></div></section>
 
   <section>
     <div class="container">
@@ -112,170 +86,11 @@
     </div>
   </section>
 
-  <section>
-    <div class="container">
+  <section><div class="container"><div class="section-head"><h2>2. Read fuel temperature separately</h2><p class="section-intro">A temperature-channel fault is not automatically an ethanol-content fault.</p></div><div class="feature"><p><a href="https://support.haltech.com/portal/en/kb/articles/flex-fuel-composition-temperature-sensor" target="_blank" rel="noopener noreferrer">Haltech’s composition/temperature documentation ↗</a> separates frequency-based composition from pulse-width-based temperature, with separate calibrations and diagnostic limits.</p><p>If one channel looks wrong, compare its raw signal with the specified conversion. Check temperature units as well as the selected sensor definition. A fuel-temperature change is not itself evidence that the ethanol percentage changed.</p><p>Keep raw and converted channels in the log where the ECU exposes them. This helps separate an input or decoding problem from a correction elsewhere in the tune.</p></div></div></section>
 
-      <div class="section-head">
+  <section><div class="container"><div class="section-head"><h2>3. Check fuel flow and transport delay</h2><p class="section-intro">The fuel reaching the sensor may not reach the injectors at the same instant.</p></div><div class="feature"><p>After refueling, tank mixing, circulation and the distance between sensor and injectors affect when a new blend is measured and used. <a href="https://support.haltech.com/portal/en/kb/articles/flex-fuel-tuning-guide" target="_blank" rel="noopener noreferrer">Haltech’s tuning guide ↗</a> explains why that delay matters to fueling.</p><p>A return-line installation also needs adequate flow. Haltech notes that return flow can fall at high load and affect the measurement. Its <a href="https://support.haltech.com/portal/en/kb/articles/flex-fuel-composition" target="_blank" rel="noopener noreferrer">composition-sensor help ↗</a> describes platform-specific sampling thresholds.</p><p>Review the actual plumbing and ECU strategy before adding filtering or changing sampling. A smoother displayed percentage does not establish that the fuel model is correct. Follow the hardware manufacturer’s installation requirements; do not assume every sensor belongs in the same location.</p></div></div></section>
 
-        <h2>
-          2. Fuel Temperature Changes Sensor Behavior
-        </h2>
-
-        <p class="section-intro">
-          Ethanol sensors often monitor fuel temperature as well.
-        </p>
-
-      </div>
-
-      <div class="feature">
-
-        <p>
-          Fuel temperature influences:
-        </p>
-
-        <div class="list" role="list">
-
-          <div class="list-item" role="listitem">
-            Fuel density
-          </div>
-
-          <div class="list-item" role="listitem">
-            Vaporization behavior
-          </div>
-
-          <div class="list-item" role="listitem">
-            Startup requirements
-          </div>
-
-          <div class="list-item" role="listitem">
-            Injector mass delivery
-          </div>
-
-          <div class="list-item" role="listitem">
-            Transient fueling behavior
-          </div>
-
-        </div>
-
-        <p>
-          Many advanced ECUs incorporate fuel temperature
-          into compensation strategy alongside ethanol content.
-        </p>
-
-      </div>
-
-    </div>
-  </section>
-
-  <section>
-    <div class="container">
-
-      <div class="section-head">
-
-        <h2>
-          3. Sensor Placement Affects Response Speed
-        </h2>
-
-        <p class="section-intro">
-          Fuel-system layout changes how quickly ethanol changes are detected.
-        </p>
-
-      </div>
-
-      <div class="feature">
-
-        <p>
-          Sensor location within the fuel system
-          affects how rapidly the ECU sees changing ethanol content.
-        </p>
-
-        <p>
-          Delayed response may occur because of:
-        </p>
-
-        <div class="list" role="list">
-
-          <div class="list-item" role="listitem">
-            Fuel volume in the tank
-          </div>
-
-          <div class="list-item" role="listitem">
-            Return-style circulation
-          </div>
-
-          <div class="list-item" role="listitem">
-            Fuel rail volume
-          </div>
-
-          <div class="list-item" role="listitem">
-            Sensor placement after filters
-          </div>
-
-          <div class="list-item" role="listitem">
-            Slow fuel mixing behavior
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <section>
-    <div class="container">
-
-      <div class="section-head">
-
-        <h2>
-          4. CAN Integration Improves Flexibility
-        </h2>
-
-        <p class="section-intro">
-          Many modern ECUs receive ethanol data through CAN communication.
-        </p>
-
-      </div>
-
-      <div class="feature">
-
-        <p>
-          CAN-based flex fuel integration often improves:
-        </p>
-
-        <div class="list" role="list">
-
-          <div class="list-item" role="listitem">
-            Signal stability
-          </div>
-
-          <div class="list-item" role="listitem">
-            Noise resistance
-          </div>
-
-          <div class="list-item" role="listitem">
-            Sensor expansion capability
-          </div>
-
-          <div class="list-item" role="listitem">
-            Logging flexibility
-          </div>
-
-          <div class="list-item" role="listitem">
-            Multi-device integration
-          </div>
-
-        </div>
-
-        <p>
-          However,
-          CAN configuration mismatches may still create unstable sensor behavior.
-        </p>
-
-      </div>
-
-    </div>
-  </section>
+  <section><div class="container"><div class="section-head"><h2>4. Confirm the input path before using CAN</h2><p class="section-intro">A pulse-output sensor and a CAN message are different input paths.</p></div><div class="feature"><p>A decoder or other device may transmit a measured value over CAN, but the ECU must support that source for its flex-fuel function. Being able to display or log a CAN channel does not establish that the ECU can use it for all flex-fuel calculations and fault handling.</p><p>Check the exact ECU model, firmware, transmitting device and manufacturer instructions. Confirm whether the ECU expects raw frequency, pulse width or an already converted value. <a href="https://support.linkecu.com/learn/latest/get-started/getting-running/configuring-sensors" target="_blank" rel="noopener noreferrer">Link’s sensor-configuration guide ↗</a> explains why source selection and calibration both matter.</p><p>CAN transport does not repair an inaccurate sensor reading or an incorrect conversion. For communication problems, see <a href="/understanding-canbus-communication.html">understanding CAN bus communication</a>.</p></div></div></section>
 
   <section>
     <div class="container">
@@ -332,36 +147,7 @@
     </div>
   </section>
 
-  <section>
-    <div class="container">
-
-      <div class="feature">
-
-        <div class="eyebrow">
-          Final Thoughts
-        </div>
-
-        <h2 class="gold">
-          Stable Sensor Data Creates Stable Flex Fuel Behavior.
-        </h2>
-
-        <p>
-          Good ethanol-content strategy depends on:
-          stable sensor data,
-          intelligent filtering,
-          accurate fuel modeling,
-          and predictable blending behavior.
-        </p>
-
-        <p>
-          The best flex fuel calibrations transition smoothly between fuels
-          without noticeable drivability changes or unstable correction behavior.
-        </p>
-
-      </div>
-
-    </div>
-  </section>
+  <section><div class="container"><div class="section-head"><h2>Before asking for a sensor review</h2><p class="section-intro">Send enough information to separate the sensor, wiring and ECU configuration.</p></div><div class="feature"><ul><li>Sensor part number, ECU model, firmware and any CAN decoder.</li><li>Wiring diagram or clear installation photos, including the fuel-flow path.</li><li>Selected sensor calibration and composition/temperature units.</li><li>Raw frequency and pulse width where available, alongside decoded ethanol percentage and fuel temperature.</li><li>Fault codes, relevant logs and when the problem appeared: after refueling, at startup or under another condition.</li></ul><p>Do not make another loaded pull to investigate an unresolved fuel or sensor fault. I can review the information and confirm the next checks and scope first.</p><p>Continue with <a href="/flex-fuel-calibration-strategy.html">flex-fuel calibration strategy</a> or <a href="/subaru-flex-fuel-startup-strategy.html">Subaru flex-fuel startup behavior</a>.</p></div></div></section>
 
 
 
