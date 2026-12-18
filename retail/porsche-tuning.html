@@ -24,6 +24,10 @@
   const route = document.getElementById('porsche-inquiry-route');
   if (!route) return;
   const options = new Set(Array.from(route.options, option => option.value));
+  const vintageRoute = 'Vintage Porsche / standalone ECU';
+  if (new URLSearchParams(window.location.search).get('build') === '964-kinsler' && options.has(vintageRoute)) {
+    route.value = vintageRoute;
+  }
   document.querySelectorAll('[data-porsche-route]').forEach(link => {
     link.addEventListener('click', () => {
       if (options.has(link.dataset.porscheRoute)) route.value = link.dataset.porscheRoute;
