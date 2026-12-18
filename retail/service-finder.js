@@ -22,12 +22,10 @@ function result(v){
  }
  const generation=Object.hasOwn(ecutekGenerations,v.vehicle)?ecutekGenerations[v.vehicle]:null;
  if(generation&&v.job==='new'&&['ecutek','other'].includes(v.platform)){
-  const params=new URLSearchParams({generation});
-  if(v.fuel==='flex')params.set('plan','boosted-flex');
   return {
    title:'EcuTek '+generation.toUpperCase()+' setup review',
    body:'Naturally aspirated: $400. Boosted single fuel: $600. Boosted flex fuel: $'+(generation==='fa24'?1500:750)+'. Choose the package for your hardware and fuel.',
-   href:'https://tbk-store-production.keith-787.workers.dev/ecutek?'+params,
+   href:'/ecutek-brz-tuning.html#'+generation+'-packages',
    cta:'Choose an EcuTek package',
    guide:ecutekGuide
   };
