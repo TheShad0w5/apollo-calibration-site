@@ -513,6 +513,15 @@
 
   }
 
+  function purchaseAdsGranted(){
+    try{return purchaseGranted()&&adsChoice==='yes'&&localStorage.getItem(adsKey)==='yes';}catch{return false;}
+  }
+
+  async function restrictPurchaseAds(tokens=savedPurchaseTokens()){
+    const results=await Promise.all(tokens.map(async token=>{try{const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'restrict_ads',token}),signal:AbortSignal.timeout(1500)});return r.ok;}catch{return false;}}));
+    return results.every(Boolean);
+  }
+
   async function purchaseContext(){
 
     if(!purchaseGranted())return null;
@@ -525,13 +534,19 @@
 
     try{
 
-      const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({analytics:true,version:'purchase-v1',client_id:String(client_id),session_id:String(session_id),is_test:false,is_owner:false,privacy_signal:false}),signal:AbortSignal.timeout(900)});
+      const ad_measurement=purchaseAdsGranted();
+      const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({analytics:true,ad_measurement,version:'purchase-v1',client_id:String(client_id),session_id:String(session_id),is_test:false,is_owner:false,privacy_signal:false}),signal:AbortSignal.timeout(900)});
 
       if(!r.ok)return null;const data=await r.json();if(!/^[a-f0-9]{64}$/.test(data.token||''))return null;
 
       try{sessionStorage.setItem(purchaseTokensKey,JSON.stringify([...savedPurchaseTokens(),data.token].slice(-16)));}catch{}
 
-      if(!purchaseGranted()){void revokePurchaseContexts();return null;}return data.token;
+      if(!purchaseGranted()){void revokePurchaseContexts();return null;}
+      if(ad_measurement&&!purchaseAdsGranted()){
+        if(!await restrictPurchaseAds([data.token]))return null;
+        if(!purchaseGranted()){void revokePurchaseContexts();return null;}
+      }
+      return data.token;
 
     }catch{return null;}
 
@@ -697,6 +712,7 @@
     captureOpenAIClick();
 
     if(choice!=='yes')void revokePurchaseContexts();
+    else if(!purchaseAdsGranted())void restrictPurchaseAds();
 
     if (started) tag('consent', 'update', consentState());
 
@@ -872,7 +888,12 @@
 
   }
 
-  window.addEventListener('storage',e=>{if([key,purchaseConsentKey,ownerKey].includes(e.key)&&!purchaseGranted())void revokePurchaseContexts();});
+  window.addEventListener('storage',e=>{
+    if(e.key===null||[key,purchaseConsentKey,adsKey,ownerKey].includes(e.key)){
+      if(!purchaseGranted())void revokePurchaseContexts();
+      else if(!purchaseAdsGranted())void restrictPurchaseAds();
+    }
+  });
 
   window.addEventListener('storage', e => {
 
@@ -887,6 +908,8 @@
   window.addEventListener('pageshow', () => {
 
     // A back/forward-cache restore must also honor revocation and expiry.
+    if(!purchaseGranted())void revokePurchaseContexts();
+    else if(!purchaseAdsGranted())void restrictPurchaseAds();
 
     if (!openAIMeasurementAllowed()) clearOpenAIMeasurement();
 
@@ -901,6 +924,7 @@
   reportSubaruLead();
 
   if(!purchaseGranted()&&savedPurchaseTokens().length)void revokePurchaseContexts();
+  else if(!purchaseAdsGranted()&&savedPurchaseTokens().length)void restrictPurchaseAds();
 
 })();
 
