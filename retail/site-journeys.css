@@ -108,3 +108,27 @@ body.tbk-brand .platform-media-credit,body.tbk-brand .platform-media-note{font-s
 .tbk-brand .video-recovery p{margin:0 0 .5rem;color:inherit}
 .tbk-brand .video-recovery a{display:inline-flex;align-items:center;min-height:44px;padding:0 .25rem;color:#ffb47f;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
 .tbk-brand .video-recovery a:focus-visible{outline:3px solid #ff9b65;outline-offset:3px}
+
+/* Keep exact duplicate titles in the heading outline and bring the summary into view on direct visits. */
+@media screen {
+@supports selector(section:has(> h2)) {
+  .journey-details > .journey-detail-content > section > h2.journey-repeated-title {
+    position:absolute;
+    width:1px;
+    height:1px;
+    padding:0;
+    margin:-1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+    border:0;
+  }
+  .journey-details > .journey-detail-content > section:has(> h2.journey-repeated-title) {
+    scroll-margin-top:9rem;
+  }
+  .tbk-brand .journey-detail-content > section[class="section"]:has(> h2.journey-repeated-title:first-child) {
+    padding-block:0!important;
+    background:transparent;
+  }
+}
+}

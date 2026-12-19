@@ -40,3 +40,15 @@
   if(video.error||video.networkState===3)show();
  }
 })();
+
+// Keep the section heading for navigation when the disclosure already names it.
+(() => {
+  const label = element => element.textContent.trim().replace(/\s+/g, ' ');
+  for (const section of document.querySelectorAll('main details.journey-details > .journey-detail-content > section.section:first-child:not(.resource-group)')) {
+    const summary = section.parentElement.previousElementSibling;
+    const title = section.querySelector(':scope > h2:first-of-type');
+    if (!summary || summary.tagName !== 'SUMMARY' || !title || title.children.length ||
+        title.attributes.length || !label(title) || label(summary) !== label(title)) continue;
+    title.classList.add('journey-repeated-title');
+  }
+})();
