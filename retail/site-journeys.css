@@ -132,3 +132,10 @@ body.tbk-brand .platform-media-credit,body.tbk-brand .platform-media-note{font-s
   }
 }
 }
+
+/* Keep the service name and its description inside one tap target. */
+.tbk-brand .ecu-help-choices{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+.tbk-brand .ecu-help-choices>a{display:block;min-height:44px;padding:.875rem 1rem;border:1px solid #42546b;border-radius:.5rem;color:#e5edf6;background:#101925;text-align:left;text-decoration:none;line-height:1.55;overflow-wrap:anywhere}
+.tbk-brand .ecu-help-choices strong{display:block;color:#ffb36b;text-decoration:underline;text-underline-offset:.2em;line-height:1.45;margin-bottom:.45rem}
+.tbk-brand .ecu-help-choices>a:is(:hover,:focus-visible){background:#1d2d42;border-color:#ffb36b}
+.tbk-brand .ecu-help-choices>a:focus-visible{outline:3px solid #ffb36b;outline-offset:3px}
