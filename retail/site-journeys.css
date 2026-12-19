@@ -101,3 +101,10 @@ body.tbk-brand .platform-media-credit,body.tbk-brand .platform-media-note{font-s
 @media(max-width:750px){body.tbk-brand .platform-media{grid-template-columns:minmax(0,1fr);gap:24px}.platform-media-frame iframe{height:590px}.platform-media-viewer summary{min-height:88px;padding:20px}}
 
 .platform-dyno-photo figure{margin:24px 0 0;max-width:900px}.platform-dyno-photo img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #435164}.platform-dyno-photo figcaption{margin-top:12px;font-size:.85rem;color:#b7c5d5;line-height:1.6}
+
+
+/* Playback recovery appears only after a public video fails. */
+.tbk-brand .video-recovery{margin:1rem 0;padding:1rem;border-left:3px solid #ff9b65;border-radius:6px;background:#111c2a;color:#f4f7fb;overflow-wrap:anywhere}
+.tbk-brand .video-recovery p{margin:0 0 .5rem;color:inherit}
+.tbk-brand .video-recovery a{display:inline-flex;align-items:center;min-height:44px;padding:0 .25rem;color:#ffb47f;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
+.tbk-brand .video-recovery a:focus-visible{outline:3px solid #ff9b65;outline-offset:3px}
