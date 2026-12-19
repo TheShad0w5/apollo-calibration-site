@@ -8,3 +8,35 @@
  window.addEventListener('hashchange',revealTarget);revealTarget();
  const search=document.getElementById('library-search');if(search){const updateGroups=()=>{const active=search.value.trim().length>0;for(const section of document.querySelectorAll('.resource-group')){const detail=section.closest('.journey-details');if(detail){detail.hidden=active&&section.hidden;detail.open=active&&!section.hidden;}}};search.addEventListener('input',updateGroups);document.getElementById('library-search-clear')?.addEventListener('click',updateGroups);}
 })();
+
+
+(()=>{'use strict';
+ for(const video of document.querySelectorAll('main video')){
+  let note=null,link=null,message=null,ready=false;
+  function fileUrl(){
+   let base;try{base=new URL(document.baseURI);}catch{return null;}
+   const declared=[video.getAttribute('src'),...Array.from(video.querySelectorAll('source')).map(s=>s.getAttribute('src'))].filter(Boolean);
+   const allowed=[];for(const src of declared){try{const u=new URL(src,base);if(['http:','https:'].includes(u.protocol)&&u.origin===base.origin&&u.pathname.startsWith('/assets/')&&/\.mp4$/i.test(u.pathname))allowed.push(u.href);}catch{}}
+   return allowed.includes(video.currentSrc)?video.currentSrc:allowed[0]||null;
+  }
+  function show(){
+   const url=fileUrl();if(!url)return;ready=false;
+   if(!note){
+    note=document.createElement('div');note.className='video-recovery';note.setAttribute('role','status');
+    message=document.createElement('p');link=document.createElement('a');link.textContent='Open video file →';
+    const label=video.getAttribute('aria-label');if(label)link.setAttribute('aria-label','Open video file — '+label);
+    note.append(message,link);video.insertAdjacentElement('afterend',note);
+    note.addEventListener('focusout',()=>setTimeout(()=>{if(ready&&!note.contains(document.activeElement))note.hidden=true;},0));
+   }
+   message.textContent='This video could not play here. You can open the file directly.';link.href=url;note.hidden=false;
+  }
+  function recovered(){
+   ready=true;if(!note)return;
+   if(note.contains(document.activeElement)){message.textContent='The video is ready. You can also open the file directly.';return;}
+   note.hidden=true;
+  }
+  video.addEventListener('error',event=>{const sources=video.querySelectorAll('source');if(event.target===video||(sources.length===1&&event.target===sources[0]))show();},true);
+  video.addEventListener('loadeddata',recovered);video.addEventListener('canplay',recovered);
+  if(video.error||video.networkState===3)show();
+ }
+})();
