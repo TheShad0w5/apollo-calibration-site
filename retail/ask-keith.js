@@ -114,14 +114,16 @@
 (() => {
   const clean = value => String(value || '').replace(/[^a-zA-Z0-9_ .-]/g, '').slice(0, 100);
   const query = new URLSearchParams(location.search);
-  let attribution = {};
-  try { attribution = JSON.parse(sessionStorage.getItem('tbk-attribution') || '{}'); } catch {}
-  if (query.has('utm_source')) {
-    attribution = {};
-    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(key => {
-      if (query.has(key)) attribution[key] = clean(query.get(key));
-    });
-    try { sessionStorage.setItem('tbk-attribution', JSON.stringify(attribution)); } catch {}
+  const utmNames=['utm_source','utm_medium','utm_campaign','utm_content'];
+  function analyticsAllowed(){
+    try{
+      return localStorage.getItem('tbk-analytics-choice')==='yes' &&
+        navigator.globalPrivacyControl!==true && navigator.doNotTrack!=='1' &&
+        query.get('tbk_test')!=='1' && query.get('tbk_owner')!=='1' &&
+        !(query.get('utm_source')==='qa'&&query.get('utm_medium')==='test') &&
+        sessionStorage.getItem('tbk-measurement-test')!=='1' &&
+        localStorage.getItem('tbk-owner-exclude-v1')!=='1';
+    }catch{return false;}
   }
   // Public campaign detail only: never retain click IDs, search queries or form text.
   // Capture after an explicit analytics + ad measurement choice, including a choice
@@ -159,48 +161,58 @@
       return details;
     } catch { return {}; }
   }
-  inquiryAdDetails();
-  document.addEventListener('click', event => {
-    if (event.target.closest('#tbk-analytics-choice button[data-choice]')) inquiryAdDetails();
-  });
+  // Merge approved ad details with the current permission at submission.
   // Keep the first landing page and most recent service guide with the inquiry.
   // Store only known public paths, never query strings, fragments or form values.
   const knownPages = new Set(["/boost-control-oscillation-explained.html","/common-emtron-trigger-setup-mistakes.html","/common-link-g4x-startup-problems.html","/ecu-calibration-support/","/emtron-calibration-support.html","/flex-fuel-calibration-strategy.html","/haltech-calibration-support.html","/how-to-build-a-stable-idle-calibration.html","/how-to-diagnose-sync-loss.html","/how-to-read-a-datalog-properly.html","/knowledge-base.html","/link-ecu-support.html","/motec-calibration-support.html","/motec-ref-sync-troubleshooting.html","/motorsport-can-bus-wiring-best-practices.html","/remote-calibration-support/","/speed-density-vs-maf.html","/standalone-ecu-support/","/subaru-flex-fuel-startup-strategy.html","/torque-management-calibration-strategy.html","/trackside-support/","/understanding-air-temp-sensor-placement.html","/understanding-boost-creep.html","/understanding-can-bus-termination.html","/understanding-canbus-communication.html","/understanding-closed-loop-fuel-control.html","/understanding-crankcase-pressure.html","/understanding-dbwire-throttle-control.html","/understanding-ethanol-content-sensor-behavior.html","/understanding-fuel-pressure-control.html","/understanding-iat-compensation-strategy.html","/understanding-injector-characterization.html","/understanding-injector-timing.html","/understanding-knock-control-strategy.html","/understanding-knock-sensor-noise.html","/understanding-launch-control-strategy.html","/understanding-map-sensor-scaling.html","/understanding-torque-intervention.html","/understanding-transient-fueling.html","/understanding-volumetric-efficiency-modeling.html","/understanding-wastegate-control.html","/why-dbw-throttle-closure-happens.html","/business-support.html","/armando-2015-wrx-motec-build.html","/krispy-2005-legacy-gt-haltech.html","/mary-2009-legacy-specb-build.html","/hks-supercharged-brz.html","/rocket-bunny-frs.html","/existing-order.html","/choosing-a-subaru-etuner.html","/nissan-gtr-tuning.html","/volkswagen-tuning.html","/audi-tuning.html","/honda-tuning.html","/skyline-haltech-tuning.html","/downloads/","/armando-wrx-dyno-video.html","/thomas-2021-sti-cobb-build.html","/2004-wrx-link-autocross.html", "/brett-2020-sti-haltech-nexus-s3.html", "/juan-2013-sti-haltech-build.html", "/corey-2005-sti-haltech-build.html", "/lucas-sti-dyno-video.html", "/david-sti-dyno-video.html", "/atlas-wrx-tuning.html", "/james-2024-wrx-build.html", "/", "/about-keith-fields.html", "/cobb-custom-tuning.html", "/dyno-tuning/", "/build-examples.html", "/2024-wrx-cinderelli-e70.html", "/2019-sti-bcp-turbo-93-octane.html", "/prepare-for-tuning-consultation.html", "/tuning-glossary.html", "/shop.html", "/cobb-green-speed.html", "/lucas-2018-sti-emtron.html", "/keith-2015-sti.html", "/2022-plus-wrx-etuning.html", "/2015-2021-wrx-etuning.html", "/ej-wrx-sti-etuning.html", "/emtron-tuning.html", "/haltech-tuning.html", "/motec-tuning.html", "/link-ecu-tuning.html", "/ecutek-brz-tuning.html", "/ecutek-tuning.html", "/porsche-tuning.html", "/subaru-wrx-sti-tuning.html", "/standalone-ecu-tuning.html", "/media.html", "/terms.html", "/privacy.html", "/orange-county-porsche-subaru-tuning.html", "/porsche-911-turbo-s-cobb-results.html", "/porsche-964-kinsler-engine-tuning.html", "/affiliates.html", "/chris-2020-sti-flex-fuel.html", "/chris-2016-wrx-fa20-build.html", "/tuning-knowledge.html", "/accessport-flashing-datalogging-guide.html", "/knowledge/cobb-accessport.html", "/knowledge/ecutek.html", "/knowledge/open-source.html", "/knowledge/emtron.html", "/knowledge/haltech.html", "/knowledge/link-ecu.html", "/knowledge/motec.html", "/knowledge/maxxecu.html", "/ford-tuning.html", "/jaycee-2017-focus-rs-build.html", "/thomas-2004-sti-haltech-build.html", "/thomas-2024-gr86-hks-turbo.html", "/infiniti-q50-q60-tuning.html", "/mary-2018-infiniti-q60-red-sport.html", "/david-2004-sti-link-build.html"]);
   const servicePages = new Set(["/audi-tuning.html","/honda-tuning.html","/nissan-gtr-tuning.html","/skyline-haltech-tuning.html","/volkswagen-tuning.html","/business-support.html","/ecu-calibration-support/","/emtron-calibration-support.html","/haltech-calibration-support.html","/link-ecu-support.html","/motec-calibration-support.html","/remote-calibration-support/","/standalone-ecu-support/","/trackside-support/","/atlas-wrx-tuning.html","/infiniti-q50-q60-tuning.html","/ford-tuning.html","/cobb-custom-tuning.html","/dyno-tuning/","/2022-plus-wrx-etuning.html","/2015-2021-wrx-etuning.html","/ej-wrx-sti-etuning.html","/emtron-tuning.html","/haltech-tuning.html","/motec-tuning.html","/link-ecu-tuning.html","/ecutek-brz-tuning.html","/ecutek-tuning.html","/porsche-tuning.html","/subaru-wrx-sti-tuning.html","/standalone-ecu-tuning.html","/orange-county-porsche-subaru-tuning.html"]);
-  let journey = {};
-  try {
-    const saved = JSON.parse(sessionStorage.getItem('tbk-journey') || '{}');
-    if (saved && knownPages.has(saved.landing_page)) journey.landing_page = saved.landing_page;
-    if (saved && servicePages.has(saved.service_page)) journey.service_page = saved.service_page;
-  } catch {}
-  if (!journey.landing_page && knownPages.has(location.pathname)) journey.landing_page = location.pathname;
-  // Keep a generation-specific Subaru guide when the visitor opens the shared inquiry hub.
   const subaruGuides = new Set(['/atlas-wrx-tuning.html','/2022-plus-wrx-etuning.html','/2015-2021-wrx-etuning.html','/ej-wrx-sti-etuning.html']);
-  if (servicePages.has(location.pathname) && !(location.pathname === '/subaru-wrx-sti-tuning.html' && subaruGuides.has(journey.service_page))) journey.service_page = location.pathname;
-  try { sessionStorage.setItem('tbk-journey', JSON.stringify(journey)); } catch {}
-  document.querySelectorAll('form[data-workspace-inquiry]').forEach(form => {
-    const values = { ...attribution, ...journey, inquiry_page: location.pathname };
-    for (const [name, value] of Object.entries(values)) {
-      const field = document.createElement('input');
-      field.type = 'hidden'; field.name = name; field.value = value;
-      form.append(field);
+  function labels(){
+    if(!analyticsAllowed()){
+      try{for(const key of ['tbk-attribution','tbk-journey',adDetailKey])sessionStorage.removeItem(key);}catch{}
+      return {};
     }
-    function updateAdDetails() {
-      const details = inquiryAdDetails();
-      for (const name of Object.keys(adDetailRules)) {
-        let field = form.querySelector('input[data-tbk-ad-detail="' + name + '"]');
-        if (!details[name]) { field?.remove(); continue; }
-        if (!field) {
-          field = document.createElement('input');
-          field.type = 'hidden'; field.name = name;
-          field.setAttribute('data-tbk-ad-detail', name);
-          form.append(field);
+    let saved={}, previous={};
+    try{saved=JSON.parse(sessionStorage.getItem('tbk-attribution')||'{}');}catch{}
+    try{previous=JSON.parse(sessionStorage.getItem('tbk-journey')||'{}');}catch{}
+    const attribution={}, journey={};
+    for(const key of utmNames){
+      const value=query.has('utm_source')?query.get(key):saved?.[key];
+      if(typeof value==='string'&&clean(value))attribution[key]=clean(value);
+    }
+    if(knownPages.has(previous?.landing_page))journey.landing_page=previous.landing_page;
+    else if(knownPages.has(location.pathname))journey.landing_page=location.pathname;
+    if(servicePages.has(previous?.service_page))journey.service_page=previous.service_page;
+    // Keep a generation-specific Subaru guide when the visitor opens the shared inquiry hub.
+    if(servicePages.has(location.pathname) && !(location.pathname==='/subaru-wrx-sti-tuning.html'&&subaruGuides.has(journey.service_page)))journey.service_page=location.pathname;
+    try{
+      sessionStorage.setItem('tbk-attribution',JSON.stringify(attribution));
+      sessionStorage.setItem('tbk-journey',JSON.stringify(journey));
+    }catch{}
+    return {...attribution,...journey,...inquiryAdDetails()};
+  }
+  const inquiryForms=document.querySelectorAll('form[data-workspace-inquiry]');
+  function refreshLabels(){
+    const values={...labels(),inquiry_page:location.pathname};
+    for(const form of inquiryForms){
+      for(const name of ['inquiry_page',...utmNames,'landing_page','service_page',...Object.keys(adDetailRules)]){
+        const marker=Object.prototype.hasOwnProperty.call(adDetailRules,name)?'data-tbk-ad-detail':'data-tbk-attribution';
+        let field=form.querySelector('input['+marker+'="'+name+'"]');
+        if(!values[name]){field?.remove();continue;}
+        if(!field){
+          field=document.createElement('input');
+          field.type='hidden';field.name=name;field.setAttribute(marker,name);form.append(field);
         }
-        field.value = details[name];
+        field.value=values[name];
       }
     }
-    updateAdDetails();
-    form.addEventListener('submit', updateAdDetails);
+  }
+  refreshLabels();
+  for(const form of inquiryForms)form.addEventListener('submit',refreshLabels,true);
+  window.addEventListener('pageshow',refreshLabels);
+  window.addEventListener('storage',refreshLabels);
+  document.addEventListener('click',event=>{
+    if(event.target.closest('#tbk-analytics-choice button[data-choice]'))refreshLabels();
   });
   if (location.hostname !== 'www.tunedbykeith.com' && location.hostname !== 'tunedbykeith.com') return;
   // Apply the same explicit QA/owner exclusion to Vercel's separate counter.
@@ -219,7 +231,7 @@
     const url = new URL(event.url);
     const tags = new URLSearchParams();
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(key => {
-      if (url.searchParams.has(key)) tags.set(key, clean(url.searchParams.get(key)));
+      if (analyticsAllowed() && url.searchParams.has(key)) tags.set(key, clean(url.searchParams.get(key)));
     });
     url.search = tags.toString(); url.hash = '';
     return { ...event, url: url.toString() };
