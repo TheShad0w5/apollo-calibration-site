@@ -34,6 +34,7 @@ async function run(){
     if(url.origin!==site)return route.fulfill({status:204});
     if(url.pathname==='/api/inquiry'){
       const data=new URLSearchParams(req.postData());seen.forms.push(data);
+      if(mode==='conflict')return route.fulfill({status:409,json:{error:'Retry with a new submission.'}});
       return route.fulfill({status:mode==='fail'?503:200,json:{saved:mode!=='fail',inquiryId:data.get('submission_id')}});
     }
     if(url.pathname==='/checkout'){seen.checkout=url;return route.fulfill({status:200,contentType:'text/html',body:'Offline checkout'});}
@@ -98,6 +99,63 @@ async function run(){
     assert.deepEqual(seen.errors,[],name);
     console.log('PASS',name);
   }
+  function assertPrivate(body){
+    assert.deepEqual([...body.keys()].filter(k=>/^(utm_|attribution_|measurement_|landing_page|service_page|ads_)/.test(k)),[]);
+  }
+  // The previous unconfirmed save remains on the page. Changing preferences
+  // while retrying may remove fields, but must not generate another request ID.
+  const firstAttempt=seen.forms[0].get('submission_id');
+  mode='conflict';
+  await page.evaluate(()=>{
+    document.querySelector('.tbk-analytics-settings').click();
+    document.querySelector('#tbk-analytics-choice [data-choice=no]').click();
+    document.querySelector('form[data-workspace-inquiry]').requestSubmit();
+  });
+  await page.waitForFunction(()=>document.querySelector('[data-inquiry-status]').textContent.includes('earlier inquiry'));
+  assert.equal(seen.forms.length,2);
+  assertPrivate(seen.forms[1]);
+  assert.equal(seen.forms[1].get('submission_id'),firstAttempt);
+  assert.equal(seen.pixels.length,0);
+  console.log('PASS retry after withdrawal and save conflict');
+  mode='ok';
+  await page.evaluate(()=>document.querySelector('form[data-workspace-inquiry]').requestSubmit());
+  await page.waitForURL('**/inquiry-received.html*');
+  assert.equal(seen.forms[2].get('submission_id'),firstAttempt);
+  assert.equal(seen.pixels.length,0);
+  console.log('PASS no new submission ID after conflict');
+  await start();
+  await page.evaluate(()=>{
+    window.addEventListener('tuning_inquiry_prepare',e=>{
+      e.detail.measurement=Promise.resolve().then(()=>{
+        localStorage.setItem('tbk-analytics-choice','no');
+        return 'b'.repeat(64);
+      });
+    },{once:true});
+    const f=document.querySelector('form[data-workspace-inquiry]');
+    for(const [k,value]of Object.entries({name:'Fixture',email:'fixture@example.invalid',vehicle:'2018 WRX',message:'Offline simulated request'}))f.elements.namedItem(k).value=value;
+    f.requestSubmit();
+  });
+  await page.waitForURL('**/inquiry-received.html*');
+  assertPrivate(seen.forms[0]);
+  assert.equal(seen.pixels.length,0);
+  console.log('PASS withdrawal while preparing measurement');
+  await start();
+  const checkoutLink=page.locator('a[href="/checkout?service=ap-single#setup"]').first();
+  const checkoutHandle=await checkoutLink.elementHandle();
+  await checkoutHandle.evaluate(a=>{
+    a.id='checkout-test';
+    a.addEventListener('click',e=>e.preventDefault(),{once:true});
+    a.click();
+  });
+  assert.match(await checkoutHandle.getAttribute('href'),/utm_source=chatgpt/);
+  const tab=await context.newPage();
+  await tab.goto(site+'/checkout');
+  await tab.evaluate(()=>localStorage.setItem('tbk-analytics-choice','no'));
+  await page.waitForFunction(()=>!document.getElementById('checkout-test').href.includes('utm_source'));
+  assert.equal(await checkoutHandle.evaluate(a=>new URL(a.href).search),'?service=ap-single');
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('tbk-journey')),null);
+  await tab.close();
+  console.log('PASS withdrawal from a second tab');
   for(const [story,tune,label]of [['chris-2016-wrx-fa20-build',fa,'chris-2016-wrx'],['chris-2020-sti-flex-fuel',ej,'chris-2020-sti'],['james-2024-wrx-build','/2022-plus-wrx-etuning.html','james-wrx']]){
     await page.goto(site+'/'+story+'.html');
     const anchor=page.locator('main a[href*="?build='+label+'#inquiry-form"]').first();
@@ -135,6 +193,34 @@ async function run(){
     assert.equal(q.get('tbk_measure'),'a'.repeat(64));
     assert(!q.has('oppref'));assert.equal(seen.pixels.length,0);
     console.log('PASS checkout',service);
+  }
+  for(const width of [375,1280]){
+    await page.setViewportSize({width,height:900});
+    for(const [guide,selector,paths] of [
+      ['/knowledge/open-source.html','#compatibility',[ej,fa,'/2022-plus-wrx-etuning.html','/shop.html?platform=EcuFlash%20%2B%20RomRaider#request']],
+      ['/knowledge/ecutek.html','main',['/ecutek-brz-tuning.html#generations','/ecutek-brz-tuning.html#fa20-packages','/ecutek-brz-tuning.html#fa24-packages']]
+    ]){
+      await page.goto(site+guide);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),guide+' overflow at '+width);
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),site+guide);
+      await page.evaluate(()=>document.querySelectorAll('script[type="application/ld+json"]').forEach(s=>JSON.parse(s.textContent)));
+      const links=await page.locator(selector+' a').evaluateAll(links=>links.filter(a=>a.getBoundingClientRect().width).map(a=>a.getAttribute('href')));
+      for(const path of paths)assert(links.includes(path),path);
+      if(process.env.CAPTURE_DIR&&width===375){
+        const el=page.locator(guide.includes('open-source')?'#wrx-sti-options':'.ecu-article').first();
+        await el.evaluate(e=>window.scrollBy({top:e.getBoundingClientRect().top-100,behavior:"instant"}));
+        await page.waitForTimeout(500);
+        await page.screenshot({path:process.env.CAPTURE_DIR+'/'+guide.split('/').pop()+'.png'});
+      }
+      if(width===375)for(const path of paths){
+        await page.goto(site+path);
+        assert.equal(page.url(),site+path);
+        const id=new URL(page.url()).hash||'#inquiry-form';
+        assert.equal(await page.locator(id).count(),1,id+' missing on '+path);
+        if(path.startsWith('/shop'))assert.match(await page.locator('#tune-intake select[name=platform]').inputValue(),/EcuFlash|RomRaider|Open.source/i);
+      }
+      console.log('PASS guide',guide,width);
+    }
   }
  }finally{await browser.close()}
 }

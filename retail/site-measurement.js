@@ -459,7 +459,7 @@
 
   const page = () => ({page_location: measuredLocation(), page_referrer: referrer, page_title: document.title, ...(formReturn ? {ignore_referrer:true} : {})});
 
-  const inquiryPages = new Set(['/ej-wrx-sti-etuning.html', '/2015-2021-wrx-etuning.html', '/2022-plus-wrx-etuning.html', '/porsche-tuning.html', '/subaru-wrx-sti-tuning.html', '/shop.html', '/', '/index.html', '/dyno-tuning/']);
+  const inquiryPages = new Set(['/audi-tuning.html','/honda-tuning.html','/nissan-gtr-tuning.html','/volkswagen-tuning.html','/business-support.html','/ej-wrx-sti-etuning.html', '/2015-2021-wrx-etuning.html', '/2022-plus-wrx-etuning.html', '/porsche-tuning.html', '/subaru-wrx-sti-tuning.html', '/shop.html', '/', '/index.html', '/dyno-tuning/']);
 
   const builds = new Set(['juan-sti','brett-sti','thomas-sti','thomas-gr86','mary-q60','david-link-sti','jaycee-focus-rs','chris-2020-sti','chris-2016-wrx','911-cobb','macan-cobb','964-kinsler','james-wrx','lucas-sti','cinderelli-wrx','keith-sti','2019-sti','link-wrx']);
 
@@ -470,6 +470,7 @@
 
 
   const attributionKey='tbk-campaign-attribution';
+  const vehicleForPage=new Map([['/audi-tuning.html','audi'],['/honda-tuning.html','honda'],['/nissan-gtr-tuning.html','nissan'],['/skyline-haltech-tuning.html','nissan'],['/volkswagen-tuning.html','volkswagen']]);
 
   const pageBuilds={'/james-2024-wrx-build.html':'james-wrx','/thomas-2004-sti-haltech-build.html':'thomas-sti','/thomas-2024-gr86-hks-turbo.html':'thomas-gr86','/mary-2018-infiniti-q60-red-sport.html':'mary-q60','/david-2004-sti-link-build.html':'david-link-sti','/jaycee-2017-focus-rs-build.html':'jaycee-focus-rs','/chris-2020-sti-flex-fuel.html':'chris-2020-sti','/chris-2016-wrx-fa20-build.html':'chris-2016-wrx','/porsche-911-turbo-s-cobb-results.html':'911-cobb','/porsche-964-kinsler-engine-tuning.html':'964-kinsler','/lucas-2018-sti-emtron.html':'lucas-sti','/2024-wrx-cinderelli-e70.html':'cinderelli-wrx','/keith-2015-sti.html':'keith-sti','/2019-sti-bcp-turbo-93-octane.html':'2019-sti'};
 
@@ -495,7 +496,8 @@
     } catch {}
     // A new campaign replaces the previous set, even if content is missing.
     if(['utm_source','utm_medium','utm_campaign','utm_content','gclid','gbraid','wbraid','oppref'].some(k=>query.has(k)))saved={};
-    const vehicle=/porsche/.test(location.pathname)?'porsche':/ford|focus|fiesta|raptor/.test(location.pathname)?'ford':/infiniti|q50|q60/.test(location.pathname)?'infiniti':/gr86|supra/.test(location.pathname)?'toyota':/wrx|sti|subaru|brz/.test(location.pathname)?'subaru':saved.vehicle;
+    const vehicle=vehicleForPage.get(location.pathname)||(/porsche/.test(location.pathname)?'porsche':/ford|focus|fiesta|raptor/.test(location.pathname)?'ford':/infiniti|q50|q60/.test(location.pathname)?'infiniti':/gr86|supra/.test(location.pathname)?'toyota':/wrx|sti|subaru|brz/.test(location.pathname)?'subaru':saved.vehicle);
+    if(vehicle&&saved.vehicle&&vehicle!==saved.vehicle)delete saved.build;
     const a={...saved};
     if(vehicle)a.vehicle=vehicle;
     const build=sourceBuild||pageBuilds[location.pathname];
@@ -528,7 +530,7 @@
 
   function event(name, params = {}) {
 
-    if (choice === 'yes' && started && !internalVisit) tag('event', isTest ? 'test_' + name : name, {...page(), ...funnelContext(), ...params});
+    if (started && analyticsAllowedNow()) tag('event', isTest ? 'test_' + name : name, {...page(), ...funnelContext(), ...params});
 
   }
 
@@ -552,11 +554,18 @@
 
   function savedPurchaseTokens(){try{const a=JSON.parse(sessionStorage.getItem(purchaseTokensKey)||'[]');return Array.isArray(a)?a.filter(t=>/^[a-f0-9]{64}$/.test(t)).slice(-16):[];}catch{return [];}}
 
+  function measurementDeadline(ms){
+    if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')return AbortSignal.timeout(ms);
+    const controller=new AbortController();
+    setTimeout(()=>controller.abort(),ms);
+    return controller.signal;
+  }
+
   async function revokePurchaseContexts(){
 
     const tokens=savedPurchaseTokens();const revoked=new Set();
 
-    await Promise.all(tokens.map(async token=>{try{const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'revoke',token}),signal:AbortSignal.timeout(1500)});if(r.ok)revoked.add(token);}catch{}}));
+    await Promise.all(tokens.map(async token=>{try{const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'revoke',token}),signal:measurementDeadline(1500)});if(r.ok)revoked.add(token);}catch{}}));
 
     try{sessionStorage.setItem(purchaseTokensKey,JSON.stringify(savedPurchaseTokens().filter(token=>!revoked.has(token))));}catch{}
 
@@ -567,7 +576,7 @@
   }
 
   async function restrictPurchaseAds(tokens=savedPurchaseTokens()){
-    const results=await Promise.all(tokens.map(async token=>{try{const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'restrict_ads',token}),signal:AbortSignal.timeout(1500)});return r.ok;}catch{return false;}}));
+    const results=await Promise.all(tokens.map(async token=>{try{const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'restrict_ads',token}),signal:measurementDeadline(1500)});return r.ok;}catch{return false;}}));
     return results.every(Boolean);
   }
 
@@ -584,7 +593,7 @@
     try{
 
       const ad_measurement=purchaseAdsGranted();
-      const r=await fetch(contextEndpoint(ad_measurement),{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({analytics:true,ad_measurement,ad_measurement_version:ad_measurement?'purchase-ads-v1':undefined,version:'purchase-v1',client_id:String(client_id),session_id:String(session_id),is_test:false,is_owner:false,privacy_signal:false}),signal:AbortSignal.timeout(900)});
+      const r=await fetch(contextEndpoint(ad_measurement),{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({analytics:true,ad_measurement,ad_measurement_version:ad_measurement?'purchase-ads-v1':undefined,version:'purchase-v1',client_id:String(client_id),session_id:String(session_id),is_test:false,is_owner:false,privacy_signal:false}),signal:measurementDeadline(900)});
 
       if(!r.ok)return null;const data=await r.json();if(!/^[a-f0-9]{64}$/.test(data.token||''))return null;
 
@@ -871,6 +880,50 @@
 
   });
 
+  const checkoutLinks=new Set();
+  function resetCheckoutParams(url){
+    for(const k of ['tbk_measure','tbk_consent','utm_source','utm_medium','utm_campaign','utm_content','vehicle','build','oppref'])url.searchParams.delete(k);
+    let internal=internalVisit;
+    try{internal=internal||localStorage.getItem(ownerKey)==='1'||sessionStorage.getItem(testKey)==='1';}catch{}
+    if(internal)url.searchParams.set('tbk_internal','1');
+  }
+  function trimCheckout(url){
+    if(!analyticsAllowedNow())resetCheckoutParams(url);
+    else if(url.searchParams.get('utm_source')==='chatgpt' && url.searchParams.get('utm_medium')==='paid' && !openAIMeasurementAllowed()){
+      for(const k of ['utm_source','utm_medium','utm_campaign','utm_content'])url.searchParams.delete(k);
+    }
+  }
+  // A tab restored from history can retain a stale consent choice or a
+  // decorated checkout link. Honor withdrawals without inferring new grants.
+  function syncWithdrawal(){
+    const allowed=analyticsAllowedNow();
+    let ads=false,replay=false;
+    try{
+      ads=allowed&&localStorage.getItem(adsKey)==='yes';
+      replay=allowed&&localStorage.getItem(replayKey)==='yes';
+    }catch{}
+    if(!replay){replayChoice='no';stopReplay();}
+    if(!openAIMeasurementAllowed())clearOpenAIMeasurement();
+    if(!allowed||!openAIMeasurementAllowed())attribution();
+    for(const link of checkoutLinks){
+      if(!link.isConnected){checkoutLinks.delete(link);continue;}
+      const url=new URL(link.href);
+      trimCheckout(url);
+      link.href=url.href;
+      if(!allowed)checkoutLinks.delete(link);
+    }
+    if(!started||!((!allowed&&choice==='yes')||(!ads&&adsChoice==='yes')))return;
+    if(!allowed){choice='no';window['ga-disable-'+id]=true;}
+    if(!ads)adsChoice='no';
+    tag('consent','update',consentState());
+    removeCookies(allowed);
+  }
+  panel.addEventListener('click',syncWithdrawal);
+  window.addEventListener('storage',e=>{
+    if(e.key===null||[key,adsKey,openAIConsentKey,ownerKey,replayKey].includes(e.key))syncWithdrawal();
+  });
+  window.addEventListener('pageshow',syncWithdrawal);
+
   document.addEventListener('click', async e => {
 
     const link = e.target.closest('a[href]');
@@ -885,12 +938,12 @@
 
     if(checkout){
       // A reused checkout link must not carry a previous visitor choice or token.
-      for(const k of ['tbk_measure','tbk_consent','utm_source','utm_medium','utm_campaign','utm_content','vehicle','build','oppref'])url.searchParams.delete(k);
-      if(internalVisit)url.searchParams.set('tbk_internal','1');
+      resetCheckoutParams(url);
       link.href=url.href;
     }
 
     if(checkout&&analyticsAllowedNow()){
+      checkoutLinks.add(link);
 
       const a=attribution();url.searchParams.set('tbk_consent','1');
 
@@ -907,9 +960,7 @@
       e.preventDefault();
       const token=await purchaseContext();
       if(token&&purchaseGranted())url.searchParams.set('tbk_measure',token);
-      if(!analyticsAllowedNow() || (url.searchParams.get('utm_source')==='chatgpt' && !openAIMeasurementAllowed())){
-        for(const k of ['tbk_measure','tbk_consent','utm_source','utm_medium','utm_campaign','utm_content','vehicle','build'])url.searchParams.delete(k);
-      }
+      trimCheckout(url);
       location.assign(url.href);return;
 
     }
@@ -920,7 +971,7 @@
 
     if (url.origin === location.origin && guides.has(url.pathname)) event('guide_download', {guide_path:url.pathname});
 
-    if (url.origin === location.origin && inquiryPages.has(url.pathname) && ['#request', '#inquiry-form', '#contact', '#ask-about-setup'].includes(url.hash)) {
+    if (url.origin === location.origin && inquiryPages.has(url.pathname) && ['#request', '#inquiry-form', '#contact', '#ask-about-setup', '#setup-review'].includes(url.hash)) {
 
       event('inquiry_cta_click', {destination_path:url.pathname, destination_section:url.hash.slice(1), ...(builds.has(url.searchParams.get('build')) ? {build_source:url.searchParams.get('build')} : {})});
 
@@ -971,17 +1022,6 @@
       if(!purchaseGranted())void revokePurchaseContexts();
       else if(!purchaseAdsGranted())void restrictPurchaseAds();
     }
-  });
-
-  window.addEventListener('storage', e => {
-
-    if (e.key === null || [key, adsKey, openAIConsentKey, ownerKey].includes(e.key)) {
-
-      if (!openAIMeasurementAllowed()) clearOpenAIMeasurement();
-      if(!analyticsAllowedNow()||!openAIMeasurementAllowed())attribution();
-
-    }
-
   });
 
   window.addEventListener('pageshow', () => {
