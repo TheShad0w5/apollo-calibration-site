@@ -406,3 +406,20 @@
 
 // Keep downloads reachable from shared customer footers, including older pages.
 (()=>{const nav=document.querySelector('footer nav[aria-label="Footer navigation"]');if(!nav)return;const exists=[...nav.querySelectorAll('a[href]')].some(a=>{const url=new URL(a.getAttribute('href'),location.href);return url.pathname.replace(/\/index\.html$/,'/').replace(/\/$/,'')==='/downloads';});if(exists)return;const a=document.createElement('a');a.href='https://www.tunedbykeith.com/downloads/';a.textContent='Downloads';const phone=nav.querySelector('a[href="tel:+17143674201"]');if(phone)phone.after(a);else nav.prepend(a);})();
+
+// Leave the static fallback intact and show each shared footer destination once.
+(() => {
+  const main = document.querySelector('body.tbk-brand > footer > div > nav.journey-footer-primary[aria-label="Footer navigation"]');
+  const more = main?.nextElementSibling;
+  if (!more?.matches('details.journey-footer-more')) return;
+  const resources = more.querySelector(':scope > nav[aria-label="More resources and policies"]');
+  if (!resources) return;
+  const links = [...main.querySelectorAll(':scope > a[href]')];
+  for (const extra of resources.querySelectorAll(':scope > a[href]')) {
+    if (!extra.matches('[href="/existing-order.html"],[href="/privacy.html"],[href="/terms.html"],[data-google-review="true"]')) continue;
+    if (extra === document.activeElement || extra.matches('[id],[download],[role],[aria-controls],.brand')) continue;
+    const twin = links.find(a => a.href === extra.href && a.target === extra.target &&
+      !a.matches('[download],[role],[aria-controls],.brand') && !a.closest('[hidden],[inert],[aria-hidden="true"]'));
+    if (twin) extra.remove();
+  }
+})();
