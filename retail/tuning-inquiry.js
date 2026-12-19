@@ -14,7 +14,24 @@
    const hex=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
    return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
   }
-  async function fingerprint(fields){
+  // Attribution is optional and can change between an interrupted save and its retry.
+  // Keep the customer's request, route, test marker and generated reference in the comparison.
+  const analyticsKeys=["utm_source","utm_medium","utm_campaign","utm_content","landing_page","service_page","attribution_source","attribution_medium","attribution_campaign","attribution_content","attribution_vehicle","attribution_build"],adsKeys=["utm_term","ads_device","ads_network","ads_matchtype"];
+  function trimMeasurement(fields){
+   let analytics=false,ads=false;
+   try{
+    const q=new URLSearchParams(location.search);
+    analytics=localStorage.getItem('tbk-analytics-choice')==='yes'&&navigator.doNotTrack!=='1'&&navigator.globalPrivacyControl!==true&&
+     localStorage.getItem('tbk-owner-exclude-v1')!=='1'&&sessionStorage.getItem('tbk-measurement-test')!=='1'&&
+     q.get('tbk_owner')!=='1'&&q.get('tbk_test')!=='1'&&!(q.get('utm_source')==='qa'&&q.get('utm_medium')==='test');
+    ads=analytics&&localStorage.getItem('tbk-ad-measurement-choice')==='yes';
+   }catch{}
+   if(!analytics)for(const k of analyticsKeys)fields.delete(k);
+   if(!ads)for(const k of [...adsKeys,'measurement_ads','measurement_token'])fields.delete(k);
+  }
+  async function fingerprint(input,legacy=false){
+   const fields=new URLSearchParams(input);
+   if(!legacy)for(const k of [...analyticsKeys,...adsKeys])fields.delete(k);
    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(fields.toString()));
    return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
   }
@@ -37,14 +54,14 @@
    // Shop issues a fresh reference on reload. Restore it only if every
    // other field also matches the exact body of the unconfirmed request.
    if(reusable&&shop&&referenceFormat.test(old.reference))retry.set('inquiry_reference',old.reference);
-   if(reusable&&old.fingerprint===await fingerprint(retry)){
+   if(reusable&&(old.fingerprint===await fingerprint(retry)||(!old.core&&old.fingerprint===await fingerprint(retry,true)))){
     if(shop&&referenceFormat.test(old.reference)){fields.set('inquiry_reference',old.reference);showReference(old.reference)}
     return old;
    }
    if(shop&&old?.reference===reference){
     reference=freshReference();fields.set('inquiry_reference',reference);showReference(reference);
    }
-   const record={id:newId(),fingerprint:await fingerprint(fields),time:now};
+   const record={id:newId(),fingerprint:await fingerprint(fields),time:now,core:true};
    if(shop)record.reference=reference;
    try{sessionStorage.setItem(storageKey,JSON.stringify(record))}catch{}
    return record;
@@ -77,6 +94,8 @@
    window.dispatchEvent(new CustomEvent('tuning_inquiry_prepare',{detail:preparation}));
    try{const token=await preparation.measurement;if(/^[a-f0-9]{64}$/.test(token||'')){fields.set('measurement_token',token);fields.set('measurement_ads','yes');}}catch{}
    try{
+    // The consent choice can change while waiting for the analytics request.
+    trimMeasurement(fields);
     const controller=typeof AbortController==='function'?new AbortController():null;
     const timer=controller?setTimeout(()=>controller.abort(),30000):null;
     let response,result;
