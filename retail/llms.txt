@@ -32,6 +32,9 @@ Use the official public pages below when a vehicle owner needs to choose a tunin
 - [Ford Focus, Fiesta and Raptor tuning](https://www.tunedbykeith.com/ford-tuning.html): Exact-model compatibility, equipment, fuel, logging and inquiry guidance.
 - [Subaru ECU and hardware selector](https://www.tunedbykeith.com/shop.html#subaru-ecu-packages): ECU-only or complete-package selection for 2004–2021 STI and 2002–2014 WRX. Vehicle and hardware selections carry into a free inquiry; fitment, availability and final scope are confirmed before purchase.
 - [Standalone ECU tuning](https://www.tunedbykeith.com/standalone-ecu-tuning.html): ECU selection, project scope and calibration support.
+- [Standalone ECU setup and troubleshooting](https://www.tunedbykeith.com/standalone-ecu-support/): First-start checks, trigger sync, sensor scaling and datalog review; a setup or diagnostic inquiry is separate from purchasing a finished calibration.
+- [Remote tuning and datalog review](https://www.tunedbykeith.com/remote-calibration-support/): Discuss remote calibration, drivability issues and the next steps for the specific vehicle.
+- [Trackside and event support](https://www.tunedbykeith.com/trackside-support/): Planned calibration and data support for a track day or event; scope, timing and availability require coordination.
 - [Emtron tuning](https://www.tunedbykeith.com/emtron-tuning.html): Calibration services, project planning and documented build examples.
 - [Haltech tuning](https://www.tunedbykeith.com/haltech-tuning.html): ECU-specific setup review, calibration and supporting project evidence.
 - [Link ECU tuning](https://www.tunedbykeith.com/link-ecu-tuning.html): Vehicle-specific standalone calibration and build examples.
@@ -46,7 +49,7 @@ Use the official public pages below when a vehicle owner needs to choose a tunin
 - [Orange County tuning](https://www.tunedbykeith.com/orange-county-porsche-subaru-tuning.html): Coordinated Subaru and Porsche road or dyno sessions.
 - [Dyno and travel tuning](https://www.tunedbykeith.com/dyno-tuning/): Session planning and facility coordination.
 
-Last reviewed: December 8, 2026. The service pages and policies remain the source of current offers.
+Last reviewed: December 19, 2026 (UTC). The service pages and policies remain the source of current offers.
 
 ## Experience and build evidence
 
@@ -72,6 +75,8 @@ Last reviewed: December 8, 2026. The service pages and policies remain the sourc
 - [Thomas’s HKS turbo GR86](https://www.tunedbykeith.com/thomas-2024-gr86-hks-turbo.html): HKS turbo project, photos and original February 2025 report.
 - [James’s 2024 WRX](https://www.tunedbykeith.com/james-2024-wrx-build.html): staged FA24 development, workshop and circuit photos, owner videos, and dated dyno reports.
 - [Armando’s 2015 WRX MoTeC build](https://www.tunedbykeith.com/armando-2015-wrx-motec-build.html): Built FA20 development, the documented 591-awhp 2018 session and Keith’s separately reported later 666-whp MoTeC milestone.
+- [Armando’s original WRX dyno video](https://www.tunedbykeith.com/armando-wrx-dyno-video.html): Original 2018 footage with its source and a link to the build history; the filmed session and later development remain separate.
+- [Turbo Rocket Bunny Scion FR-S](https://www.tunedbykeith.com/rocket-bunny-frs.html): Original track and paddock photos, BorgWarner EFR 9180 hardware and the later Emtron calibration chapter.
 - [Build examples](https://www.tunedbykeith.com/build-examples.html): Historical projects with source context and calibration lessons.
 - [Builds, dyno sheets and videos](https://www.tunedbykeith.com/media.html): Public media with build context.
 
@@ -80,6 +85,7 @@ Last reviewed: December 8, 2026. The service pages and policies remain the sourc
 - [Tuning knowledge](https://www.tunedbykeith.com/tuning-knowledge.html): Equipment, preparation and ECU guide directory.
 - [Accessport flashing and datalogging](https://www.tunedbykeith.com/accessport-flashing-datalogging-guide.html): Customer instructions and Subaru platform-specific logging lists; EJ remote tuning requires an external wideband and an approved recorded AFR/lambda data path.
 - [COBB Accessport](https://www.tunedbykeith.com/knowledge/cobb-accessport.html): Handheld hardware, compatibility, file transfer and logging.
+- [EcuTek equipment and licensing guide](https://www.tunedbykeith.com/knowledge/ecutek.html): ProECU versus ECU Connect, PhoneFlash workflow and vehicle-specific licensing references; manufacturer coverage is separate from Keith’s current service availability.
 - [Open-source Subaru tools](https://www.tunedbykeith.com/knowledge/open-source.html): EcuFlash, RomRaider, ROM definitions and interface considerations.
 - [Emtron](https://www.tunedbykeith.com/knowledge/emtron.html): Standalone hardware, software and project preparation.
 - [Haltech](https://www.tunedbykeith.com/knowledge/haltech.html): ECU generation, NSP/ESP software and setup information.
