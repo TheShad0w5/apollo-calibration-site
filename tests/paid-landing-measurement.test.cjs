@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const {JSDOM}=require('C:/Users/TheSh/Documents/Codex/2026-09-28/let/work/admin-unified/test-tools/node_modules/jsdom/lib/api.js');
+const {JSDOM}=require('jsdom');
 const script=fs.readFileSync('retail/site-journeys.js','utf8');
 const paidPages=['subaru-wrx-sti-tuning.html','2022-plus-wrx-etuning.html','2015-2021-wrx-etuning.html','ej-wrx-sti-etuning.html'];
 for(const file of paidPages){

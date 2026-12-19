@@ -91,7 +91,10 @@
    try{internal=internal||sessionStorage.getItem('tbk-measurement-test')==='1'||localStorage.getItem('tbk-owner-exclude-v1')==='1';}catch{}
    if(internal)destination.searchParams.set('tbk_test','1');
    try{sessionStorage.removeItem(storageKey);sessionStorage.setItem('tbk-inquiry-pending',JSON.stringify({time:Date.now(),receipt:submissionId,workspace_saved:true,inquiry_page:location.pathname,build_source:source.get('build')}));destination.searchParams.set('inquiry_receipt',submissionId);}catch{}
-   const detail={inquiryId:submissionId,formId:form.id};
+   // Share only the classification locally. No vehicle or customer text in pixels.
+   const subaruSetup=/\b(?:wrx|sti)\b/i.test(fields.get('vehicle')||'') &&
+    !/\b(?:ecutek|porsche|hondata|brz|gr86)\b/i.test([fields.get('platform'),fields.get('tuning_interest'),fields.get('service')].join(' '));
+   const detail={inquiryId:submissionId,formId:form.id,subaruSetup};
    window.dispatchEvent(new CustomEvent('tuning_inquiry_saved',{detail}));
    if(detail.subaruLeadReceipt)destination.searchParams.set('subaru_inquiry_receipt',submissionId);
    confirmed=true;attempt=undefined;status.textContent='Your inquiry was saved.';

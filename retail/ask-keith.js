@@ -114,15 +114,8 @@
 (() => {
   const clean = value => String(value || '').replace(/[^a-zA-Z0-9_ .-]/g, '').slice(0, 100);
   const query = new URLSearchParams(location.search);
-  let attribution = {};
-  try { attribution = JSON.parse(sessionStorage.getItem('tbk-attribution') || '{}'); } catch {}
-  if (query.has('utm_source')) {
-    attribution = {};
-    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(key => {
-      if (query.has(key)) attribution[key] = clean(query.get(key));
-    });
-    try { sessionStorage.setItem('tbk-attribution', JSON.stringify(attribution)); } catch {}
-  }
+  // One consent-aware campaign store serves both inquiries and checkout.
+  try { sessionStorage.removeItem('tbk-attribution'); } catch {}
   // Public campaign detail only: never retain click IDs, search queries or form text.
   // Capture after an explicit analytics + ad measurement choice, including a choice
   // made after this script loaded. Keep details separate from the existing UTM labels.
@@ -179,7 +172,7 @@
   if (servicePages.has(location.pathname) && !(location.pathname === '/subaru-wrx-sti-tuning.html' && subaruGuides.has(journey.service_page))) journey.service_page = location.pathname;
   try { sessionStorage.setItem('tbk-journey', JSON.stringify(journey)); } catch {}
   document.querySelectorAll('form[data-workspace-inquiry]').forEach(form => {
-    const values = { ...attribution, ...journey, inquiry_page: location.pathname };
+    const values = { ...journey, inquiry_page: location.pathname };
     for (const [name, value] of Object.entries(values)) {
       const field = document.createElement('input');
       field.type = 'hidden'; field.name = name; field.value = value;

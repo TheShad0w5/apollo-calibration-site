@@ -128,6 +128,13 @@
 
     const query = new URLSearchParams(location.search);
 
+    // A new paid campaign must never inherit another click reference.
+    if (query.has('gclid') || query.has('gbraid') || query.has('wbraid') ||
+        (query.has('utm_source') && (query.get('utm_source') !== 'chatgpt' ||
+         query.get('utm_medium') !== 'paid' || !query.has('oppref')))) {
+      clearOpenAIMeasurement();
+      return;
+    }
     if (!query.has('oppref')) { savedOpenAIClick(); return; }
 
     const click = query.get('oppref') || '';
@@ -152,8 +159,19 @@
 
   function recordSavedSubaruLead(event) {
     const paths=[subaruPath,'/2022-plus-wrx-etuning.html','/2015-2021-wrx-etuning.html','/ej-wrx-sti-etuning.html'];
-    if(!paths.includes(location.pathname)||!event.detail?.inquiryId||event.detail.formId!=='inquiry-form')return;
-    try{const click=savedOpenAIClick();if(!click)return;sessionStorage.setItem(openAIReturnKey,JSON.stringify({eventId:event.detail.inquiryId,click,time:Date.now(),workspace_saved:true}));event.detail.subaruLeadReceipt=true;}catch{}
+    const {inquiryId,formId,subaruSetup}=event.detail||{};
+    const subaruForm=paths.includes(location.pathname) && formId==='inquiry-form';
+    const sharedForm=(location.pathname==='/shop.html' && formId==='tune-intake') ||
+      (['/','/index.html'].includes(location.pathname) && formId==='inquiry-form');
+    if(!inquiryId || !(subaruForm || (sharedForm && subaruSetup===true)))return;
+    try {
+      const click=savedOpenAIClick();
+      if(!click)return;
+      const {time}=JSON.parse(sessionStorage.getItem(openAIClickKey));
+      // Saving near expiry does not start a second hour of click retention.
+      sessionStorage.setItem(openAIReturnKey,JSON.stringify({eventId:inquiryId,click,time,workspace_saved:true}));
+      event.detail.subaruLeadReceipt=true;
+    } catch {}
   }
   window.addEventListener('tuning_inquiry_saved',recordSavedSubaruLead);
 
@@ -179,7 +197,7 @@
 
       if (document.referrer && !document.referrer.startsWith(location.origin + '/')) return;
 
-      if (!clickReferenceFormat.test(pending.click || '')) return;
+      if (!clickReferenceFormat.test(pending.click || '') || pending.click!==savedOpenAIClick()) return;
 
       const eventUrl = new URL('https://bzr.openai.com/v1/sdk/events');
 
@@ -455,22 +473,53 @@
 
   const pageBuilds={'/james-2024-wrx-build.html':'james-wrx','/thomas-2004-sti-haltech-build.html':'thomas-sti','/thomas-2024-gr86-hks-turbo.html':'thomas-gr86','/mary-2018-infiniti-q60-red-sport.html':'mary-q60','/david-2004-sti-link-build.html':'david-link-sti','/jaycee-2017-focus-rs-build.html':'jaycee-focus-rs','/chris-2020-sti-flex-fuel.html':'chris-2020-sti','/chris-2016-wrx-fa20-build.html':'chris-2016-wrx','/porsche-911-turbo-s-cobb-results.html':'911-cobb','/porsche-964-kinsler-engine-tuning.html':'964-kinsler','/lucas-2018-sti-emtron.html':'lucas-sti','/2024-wrx-cinderelli-e70.html':'cinderelli-wrx','/keith-2015-sti.html':'keith-sti','/2019-sti-bcp-turbo-93-octane.html':'2019-sti'};
 
+  function analyticsAllowedNow(){
+    try {
+      return choice==='yes' && !privacySignal && !internalVisit && navigator.globalPrivacyControl!==true &&
+        navigator.doNotTrack!=='1' && localStorage.getItem(key)==='yes' &&
+        localStorage.getItem(ownerKey)!=='1' && sessionStorage.getItem(testKey)!=='1';
+    } catch { return false; }
+  }
+
   function attribution(){
-
-    if(choice!=='yes'||internalVisit)return {};
-
-    let saved={};try{saved=JSON.parse(sessionStorage.getItem(attributionKey)||'{}')}catch{}
-
+    if(!analyticsAllowedNow()){
+      try{sessionStorage.removeItem(attributionKey);}catch{}
+      return {};
+    }
+    let saved={};
+    try {
+      const old=JSON.parse(sessionStorage.getItem(attributionKey)||'{}');
+      for(const k of ['source','medium','campaign','content','vehicle','build']){
+        if(typeof old?.[k]==='string' && /^[a-zA-Z0-9_.-]{1,100}$/.test(old[k]))saved[k]=old[k];
+      }
+    } catch {}
+    // A new campaign replaces the previous set, even if content is missing.
+    if(['utm_source','utm_medium','utm_campaign','utm_content','gclid','gbraid','wbraid','oppref'].some(k=>query.has(k)))saved={};
     const vehicle=/porsche/.test(location.pathname)?'porsche':/ford|focus|fiesta|raptor/.test(location.pathname)?'ford':/infiniti|q50|q60/.test(location.pathname)?'infiniti':/gr86|supra/.test(location.pathname)?'toyota':/wrx|sti|subaru|brz/.test(location.pathname)?'subaru':saved.vehicle;
-
-    const a={...saved,...(vehicle?{vehicle}:{}),...(sourceBuild||pageBuilds[location.pathname]?{build:sourceBuild||pageBuilds[location.pathname]}:{})};
-
+    const a={...saved};
+    if(vehicle)a.vehicle=vehicle;
+    const build=sourceBuild||pageBuilds[location.pathname];
+    if(build)a.build=build;
     for(const [k,v]of Object.entries(campaign))a[{campaign_source:'source',campaign_medium:'medium',campaign_name:'campaign',campaign_content:'content'}[k]]=v;
-
+    if(a.source==='chatgpt' && a.medium==='paid' && !openAIMeasurementAllowed()){
+      for(const k of ['source','medium','campaign','content'])delete a[k];
+    }
     try{sessionStorage.setItem(attributionKey,JSON.stringify(a))}catch{}
-
     return a;
+  }
 
+  // Only approved public labels accompany the existing anonymous context.
+  // No ad click reference, customer fields or extra tracking request.
+  function contextEndpoint(adMeasurement){
+    if(!adMeasurement || !openAIMeasurementAllowed())return purchaseEndpoint;
+    const a=attribution();
+    if(a.source!=='chatgpt'||a.medium!=='paid')return purchaseEndpoint;
+    const current=a.campaign==='tbk_subaru_setup_review'&&['fa20_experience','ej_flex_fuel'].includes(a.content);
+    const earlier=['tbk_remote_etuning','tbk_vb_wrx_100_test'].includes(a.campaign)&&!a.content;
+    if(!current&&!earlier)return purchaseEndpoint;
+    const target=new URL(purchaseEndpoint);
+    for(const k of ['source','medium','campaign','content'])if(a[k])target.searchParams.set('utm_'+k,a[k]);
+    return target.href;
   }
 
   function funnelContext(){const a=attribution();return {...(a.vehicle?{vehicle_group:a.vehicle}:{}),...(a.build?{build_source:a.build}:{}),...(a.campaign?{promotion_campaign:a.campaign}:{})};}
@@ -535,7 +584,7 @@
     try{
 
       const ad_measurement=purchaseAdsGranted();
-      const r=await fetch(purchaseEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({analytics:true,ad_measurement,ad_measurement_version:ad_measurement?'purchase-ads-v1':undefined,version:'purchase-v1',client_id:String(client_id),session_id:String(session_id),is_test:false,is_owner:false,privacy_signal:false}),signal:AbortSignal.timeout(900)});
+      const r=await fetch(contextEndpoint(ad_measurement),{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({analytics:true,ad_measurement,ad_measurement_version:ad_measurement?'purchase-ads-v1':undefined,version:'purchase-v1',client_id:String(client_id),session_id:String(session_id),is_test:false,is_owner:false,privacy_signal:false}),signal:AbortSignal.timeout(900)});
 
       if(!r.ok)return null;const data=await r.json();if(!/^[a-f0-9]{64}$/.test(data.token||''))return null;
 
@@ -719,6 +768,7 @@
     } catch {}
 
     captureOpenAIClick();
+    attribution();
 
     if(choice!=='yes')void revokePurchaseContexts();
     else if(!purchaseAdsGranted())void restrictPurchaseAds();
@@ -801,14 +851,20 @@
 
     }
 
+    // FormData fires synchronously when the durable handler takes its snapshot,
+    // regardless of deferred script order. Never leave stale labels in the DOM.
+    form.addEventListener('formdata', ({formData}) => {
+      const a=attribution();
+      for(const k of ['source','medium','campaign','content','vehicle','build']){
+        const names=['attribution_'+k];
+        if(k!=='vehicle' && k!=='build')names.push('utm_'+k);
+        for(const name of names){
+          formData.delete(name);
+          if(a[k])formData.set(name,a[k]);
+        }
+      }
+    });
     form.addEventListener('submit', () => {
-
-      
-
-      const a=attribution();for(const [key,value]of Object.entries(a)){let field=form.querySelector('input[name="attribution_'+key+'"]');if(!field){field=document.createElement('input');field.type='hidden';field.name='attribution_'+key;form.append(field)}field.value=value;}
-
-      
-
       event('inquiry_start', {form_name:'website_inquiry', ...context});
 
     });
@@ -827,9 +883,14 @@
 
     const checkout = (url.origin===location.origin && ['/tune','/checkout'].includes(url.pathname)) || (url.hostname==='tbk-store-production.keith-787.workers.dev'&&['/shop','/ecutek'].includes(url.pathname));
 
-    if(checkout){url.searchParams.delete('tbk_measure');if(internalVisit)url.searchParams.set('tbk_internal','1');link.href=url.href;}
+    if(checkout){
+      // A reused checkout link must not carry a previous visitor choice or token.
+      for(const k of ['tbk_measure','tbk_consent','utm_source','utm_medium','utm_campaign','utm_content','vehicle','build','oppref'])url.searchParams.delete(k);
+      if(internalVisit)url.searchParams.set('tbk_internal','1');
+      link.href=url.href;
+    }
 
-    if(checkout&&choice==='yes'&&!internalVisit){
+    if(checkout&&analyticsAllowedNow()){
 
       const a=attribution();url.searchParams.set('tbk_consent','1');
 
@@ -843,7 +904,13 @@
 
     if(checkout&&purchaseGranted()&&!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&!link.target&&!link.hasAttribute('download')){
 
-      e.preventDefault();const token=await purchaseContext();if(token)url.searchParams.set('tbk_measure',token);link.href=url.href;location.assign(url.href);return;
+      e.preventDefault();
+      const token=await purchaseContext();
+      if(token&&purchaseGranted())url.searchParams.set('tbk_measure',token);
+      if(!analyticsAllowedNow() || (url.searchParams.get('utm_source')==='chatgpt' && !openAIMeasurementAllowed())){
+        for(const k of ['tbk_measure','tbk_consent','utm_source','utm_medium','utm_campaign','utm_content','vehicle','build'])url.searchParams.delete(k);
+      }
+      location.assign(url.href);return;
 
     }
 
@@ -911,6 +978,7 @@
     if (e.key === null || [key, adsKey, openAIConsentKey, ownerKey].includes(e.key)) {
 
       if (!openAIMeasurementAllowed()) clearOpenAIMeasurement();
+      if(!analyticsAllowedNow()||!openAIMeasurementAllowed())attribution();
 
     }
 

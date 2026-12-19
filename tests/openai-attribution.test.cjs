@@ -39,10 +39,10 @@ test('expired receipt and revoked consent cannot report',()=>{for(const revoke o
 
 test('whole script initializes and storage/pageshow revocation clears data',()=>{
  const f=fixture();const listeners={};
- const el=()=>({style:{},dataset:{},hidden:false,append(){},setAttribute(){},addEventListener(){},insertBefore(){},querySelector(){return el();}});
+ const el=()=>({getBoundingClientRect:()=>({height:0}),style:{},dataset:{},hidden:false,append(){},setAttribute(){},addEventListener(){},insertBefore(){},querySelector(){return el();}});
  f.ctx.location={hostname:'www.tunedbykeith.com',origin:'https://www.tunedbykeith.com',pathname:'/subaru-wrx-sti-tuning.html',search:'?oppref=real-click-abc',href:'https://www.tunedbykeith.com/subaru-wrx-sti-tuning.html?oppref=real-click-abc',hash:''};
  f.ctx.window={addEventListener:(name,fn)=>(listeners[name]??=[]).push(fn)};
- f.ctx.document={title:'Test',cookie:'',referrer:'',head:{append(){}},body:el(),createElement:el,querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}};
+ f.ctx.document={documentElement:{style:{setProperty(){}}},title:'Test',cookie:'',referrer:'',head:{append(){}},body:el(),createElement:el,querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}};
  f.ctx.Date=Date;
  f.ctx.localStorage=storage({'tbk-analytics-choice':'yes','tbk-ad-measurement-choice':'yes','tbk-openai-ad-measurement-v1':'yes'});
  vm.runInContext(source,f.ctx);
