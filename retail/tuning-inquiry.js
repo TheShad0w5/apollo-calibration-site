@@ -3,32 +3,89 @@
   const button=form.querySelector('button[type="submit"],button:not([type]),input[type="submit"]');
   let status=form.querySelector('[data-inquiry-status]');
   if(!status){status=document.createElement('p');status.dataset.inquiryStatus='true';status.setAttribute('role','status');status.setAttribute('aria-live','polite');form.append(status);}
-  let previousPayload,submissionId;
-  // Preserve the ID across network retries and browser refreshes without storing PII.
+  // Keep only the generated reference and retry metadata. Never store the form.
   const storageKey='tbk-inquiry-retry:'+location.pathname;
+  const referenceFormat=/^TBK-\d{8}-[A-F0-9]{8}-(?:[A-F0-9]{4}-){3}[A-F0-9]{12}$/;
+  let attempt,confirmed=false;
+  function newId(){
+   if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
+   const b=crypto.getRandomValues(new Uint8Array(16));
+   b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+   const hex=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+   return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+  }
+  async function fingerprint(fields){
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(fields.toString()));
+   return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  function showReference(value){
+   const field=form.querySelector('input[type="hidden"][name="inquiry_reference"]');
+   if(!field||!referenceFormat.test(value))return;
+   field.value=value;
+   const hint=form.querySelector('#inquiry-reference');
+   if(hint)hint.textContent='Your inquiry reference: '+value;
+  }
+  function freshReference(){return 'TBK-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+newId().toUpperCase()}
+  async function prepare(fields){
+   let old=attempt;
+   if(!old)try{old=JSON.parse(sessionStorage.getItem(storageKey)||'null')}catch{}
+   const now=Date.now(),age=now-old?.time;
+   const reusable=old&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(old.id)&&age>=0&&age<86400000;
+   let reference=fields.get('inquiry_reference');
+   const shop=form.id==='tune-intake'&&referenceFormat.test(reference);
+   const retry=new URLSearchParams(fields);
+   // Shop issues a fresh reference on reload. Restore it only if every
+   // other field also matches the exact body of the unconfirmed request.
+   if(reusable&&shop&&referenceFormat.test(old.reference))retry.set('inquiry_reference',old.reference);
+   if(reusable&&old.fingerprint===await fingerprint(retry)){
+    if(shop&&referenceFormat.test(old.reference)){fields.set('inquiry_reference',old.reference);showReference(old.reference)}
+    return old;
+   }
+   if(shop&&old?.reference===reference){
+    reference=freshReference();fields.set('inquiry_reference',reference);showReference(reference);
+   }
+   const record={id:newId(),fingerprint:await fingerprint(fields),time:now};
+   if(shop)record.reference=reference;
+   try{sessionStorage.setItem(storageKey,JSON.stringify(record))}catch{}
+   return record;
+  }
+  function recover(message){
+   button.disabled=false;status.textContent=message;
+   status.tabIndex=-1;status.focus();
+  }
+  window.addEventListener('pageshow',event=>{
+   if(!event.persisted||!confirmed)return;
+   confirmed=false;button.disabled=false;status.textContent='Your previous inquiry was saved.';
+   try{if(form.id==='tune-intake')showReference(freshReference())}catch{}
+  });
   form.addEventListener('submit',async event=>{
    event.preventDefault();if(button.disabled)return;button.disabled=true;
-   const fields=new URLSearchParams(new FormData(form));
-   fields.delete('_next');fields.delete('_template');fields.delete('_subject');fields.delete('submission_id');
-   fields.set('inquiry_page',location.pathname);
-   const payload=fields.toString();
-   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(payload));
-   const fingerprint=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
-   if(previousPayload!==payload){
-    submissionId=crypto.randomUUID();previousPayload=payload;
-    try{const saved=JSON.parse(sessionStorage.getItem(storageKey)||'null');if(saved?.fingerprint===fingerprint&&Date.now()-saved.time<86400000)submissionId=saved.id;sessionStorage.setItem(storageKey,JSON.stringify({id:submissionId,fingerprint,time:Date.now()}));}catch{}
+   let fields;
+   try{
+    fields=new URLSearchParams(new FormData(form));
+    fields.delete('_next');fields.delete('_template');fields.delete('_subject');fields.delete('submission_id');
+    fields.set('inquiry_page',location.pathname);
+    status.textContent='Saving your inquiry…';
+    attempt=await prepare(fields);
+   }catch{
+    recover('Your inquiry was not sent. Your details are still here. Retry in an updated browser or email keith@tunedbykeith.com.');return;
    }
-   fields.set('submission_id',submissionId);button.disabled=true;status.textContent='Saving your inquiry…';
+   const submissionId=attempt.id;fields.set('submission_id',submissionId);
    // Reuse the existing anonymous, revocable measurement context. Saving a
    // form never qualifies it. Tokens never enter email, URLs or form details.
    const preparation={};
    window.dispatchEvent(new CustomEvent('tuning_inquiry_prepare',{detail:preparation}));
    try{const token=await preparation.measurement;if(/^[a-f0-9]{64}$/.test(token||'')){fields.set('measurement_token',token);fields.set('measurement_ads','yes');}}catch{}
    try{
-    const response=await fetch(form.action,{method:'POST',body:fields,headers:{Accept:'application/json'}});
-    const result=await response.json();
-    if(!response.ok||result.saved!==true||result.inquiryId!==submissionId){if(response.status===409){previousPayload=undefined;try{sessionStorage.removeItem(storageKey);}catch{}}throw Error(result.error||'Your inquiry could not be saved. Please retry or email keith@tunedbykeith.com.');}
-   }catch(error){status.textContent=error instanceof TypeError||error instanceof SyntaxError?'Could not reach the inquiry service. Your details are still here. Retry or email keith@tunedbykeith.com.':error.message;button.disabled=false;return;}
+    const controller=typeof AbortController==='function'?new AbortController():null;
+    const timer=controller?setTimeout(()=>controller.abort(),30000):null;
+    let response,result;
+    try{
+     response=await fetch(form.action,{method:'POST',body:fields,headers:{Accept:'application/json'},signal:controller?.signal});
+     result=await response.json();
+    }finally{if(timer!==null)clearTimeout(timer)}
+    if(!response.ok||result.saved!==true||result.inquiryId!==submissionId){if(response.status===409){attempt=undefined;try{sessionStorage.removeItem(storageKey);}catch{}}throw Error(result.error||'Your inquiry could not be saved. Please retry or email keith@tunedbykeith.com.');}
+   }catch(error){recover(error instanceof TypeError||error instanceof SyntaxError||error.name==='AbortError'?'We could not confirm the save. Your details are still here. Retry without changing them or email keith@tunedbykeith.com.':error.message);return;}
    const source=new URLSearchParams(location.search),destination=new URL('/inquiry-received.html',location.origin);
    let internal=source.get('tbk_test')==='1'||source.get('tbk_owner')==='1'||source.get('utm_source')==='qa'&&source.get('utm_medium')==='test';
    try{internal=internal||sessionStorage.getItem('tbk-measurement-test')==='1'||localStorage.getItem('tbk-owner-exclude-v1')==='1';}catch{}
@@ -37,6 +94,7 @@
    const detail={inquiryId:submissionId,formId:form.id};
    window.dispatchEvent(new CustomEvent('tuning_inquiry_saved',{detail}));
    if(detail.subaruLeadReceipt)destination.searchParams.set('subaru_inquiry_receipt',submissionId);
+   confirmed=true;attempt=undefined;status.textContent='Your inquiry was saved.';
    location.assign(destination.href);
   });
  });
