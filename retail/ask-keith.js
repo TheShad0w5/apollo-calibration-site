@@ -270,7 +270,7 @@
 (() => {
  const form = document.getElementById('inquiry-form') || document.getElementById('tune-intake');
  if (!form || !['/porsche-tuning.html','/subaru-wrx-sti-tuning.html','/shop.html'].includes(location.pathname)) return;
- const labels = {'armando-wrx':'Armando’s 2015 WRX / MoTeC','thomas-2021-sti':'Thomas’s 2021 STI / COBB GTX3576R','corey-sti':'Corey’s 2005 STI / Haltech Elite 2500','chris-2020-sti':'Chris’s 2020 STI / stock-turbo flex fuel','chris-2016-wrx':'Chris’s 2016 WRX / FA20','thomas-sti':'Thomas’s 2005 STI / Haltech','juan-sti':'Juan’s 2013 STI / Haltech G30-900','brett-sti':'Brett’s 2020 STI / Haltech Nexus S3','david-link-sti':'David’s 2004 STI / Link ECU','jaycee-focus-rs':'Jaycee’s 2017 Focus RS','thomas-gr86':'Thomas’s 2024 GR86 / HKS turbo','mary-q60':'Mary’s 2018 Q60 Red Sport','911-cobb':'911 Turbo S / COBB results','macan-cobb':'Macan GTS / COBB','964-kinsler':'964 / Kinsler engine projects','james-wrx':'James’s WRX development','lucas-sti':'Lucas’s Emtron STI','link-wrx':'2004 WRX / Link ECU','cinderelli-wrx':'Cinderelli FA24 WRX','keith-sti':'Keith’s 2015 STI','2019-sti':'2019 STI / BCP turbo'};
+ const labels = {'armando-wrx':'Armando’s 2015 WRX / MoTeC','thomas-2021-sti':'Thomas’s 2021 STI / COBB GTX3576R','corey-sti':'Corey’s 2005 STI / Haltech Elite 2500','chris-2020-sti':'Chris’s 2020 STI / stock-turbo flex fuel','chris-2016-wrx':'Chris’s 2016 WRX / FA20','thomas-sti':'Thomas’s 2005 STI / Haltech','juan-sti':'Juan’s 2013 STI / Haltech G30-900','brett-sti':'Brett’s 2020 STI / Haltech Nexus S3','david-link-sti':'David’s 2004 STI / Link ECU','jaycee-focus-rs':'Jaycee’s 2017 Focus RS','thomas-gr86':'Thomas’s 2024 GR86 / HKS turbo','mary-q60':'Mary’s 2018 Q60 Red Sport','911-cobb':'911 Turbo S / COBB results','macan-cobb':'Macan GTS / COBB','964-kinsler':'964 / Kinsler engine projects','james-wrx':'James’s WRX development','lucas-sti':'Lucas’s Emtron STI','link-wrx':'2004 WRX / Link ECU','cinderelli-wrx':'Cinderelli FA24 WRX','keith-sti':'Keith’s 2015 STI','2019-sti':'2019 STI / BCP turbo','krispy-lgt':'Krispy’s Legacy GT / Haltech','mary-legacy-specb':'Mary’s Legacy SpecB','rocket-bunny-frs':'Rocket Bunny FR-S / Emtron'};
  const key = new URLSearchParams(location.search).get('build');
  if (!Object.hasOwn(labels,key)) return;
  const note = document.createElement('p'); note.className = 'form-note'; note.textContent = 'Build that brought you here: ' + labels[key] + '. Tell me about your own car below.';
@@ -399,7 +399,24 @@
 (()=>{const nav=document.querySelector("footer .tbk-social-links");if(!nav||nav.querySelector('a[href="https://www.youtube.com/@TunedByKeith"]'))return;const a=document.createElement("a");a.href="https://www.youtube.com/@TunedByKeith";a.textContent="YouTube ↗";a.target="_blank";a.rel="noopener noreferrer";nav.append(a);})();
 
 
-(()=>{const form=document.querySelector('form[data-project-review]'),field=form?.querySelector('[name="tuning_system"]');if(!field)return;document.querySelectorAll('[data-tuning-system]').forEach(link=>link.addEventListener('click',()=>{field.value=link.dataset.tuningSystem;}));const preset={cobb:'COBB Accessport',flashpro:'Hondata FlashPro'}[location.hash.slice(1)];if(preset)field.value=preset;})();
+(() => {
+ const field=document.querySelector('form[data-project-review] [name="tuning_system"]');
+ if(!field)return;
+ function choose(link){
+  const value=link?.dataset.tuningSystem;
+  if(value&&Array.from(field.options).some(option=>option.value===value))field.value=value;
+ }
+ document.querySelectorAll('[data-tuning-system]').forEach(link=>link.addEventListener('click',()=>choose(link)));
+ if(location.pathname!=='/honda-tuning.html')return;
+ function selectSection(){
+  const id=location.hash.slice(1);
+  if(!['cobb','flashpro','hondata'].includes(id))return;
+  if(id==='hondata'&&['Hondata KPro','Hondata s300'].includes(field.value))return;
+  choose(document.getElementById(id)?.querySelector('[data-tuning-system]'));
+ }
+ selectSection();
+ window.addEventListener('hashchange',selectSection);
+})();
 
 // One platform directory for legacy headers; static headers also contain these crawlable links.
 (()=>{const menu="<a href=\"/shop.html\">All services &amp; pricing</a><a href=\"/existing-order.html\">Existing orders &amp; payments</a><details class=\"tbk-honda-menu tbk-platform-menu\"><summary>Subaru &amp; Toyota / Scion</summary><a href=\"/subaru-wrx-sti-tuning.html\">Subaru tuning overview</a><a href=\"/ej-wrx-sti-etuning.html\">EJ WRX &amp; STI</a><a href=\"/2015-2021-wrx-etuning.html\">2015\u20132021 WRX \u00b7 FA20</a><a href=\"/2022-plus-wrx-etuning.html\">2022+ WRX \u00b7 FA24</a><a href=\"/ecutek-brz-tuning.html\">BRZ, FR-S, 86 &amp; GR86 \u00b7 EcuTek</a><a href=\"/cobb-custom-tuning.html#make-toyota\">Toyota trucks &amp; SUVs \u00b7 COBB</a></details><details class=\"tbk-honda-menu tbk-platform-menu\"><summary>Nissan</summary><a href=\"/nissan-gtr-tuning.html\">R35 GT-R \u00b7 COBB</a><a href=\"/skyline-haltech-tuning.html\">Skyline \u00b7 Haltech</a></details><a href=\"/volkswagen-tuning.html\">Volkswagen \u00b7 Golf, GTI, GLI &amp; Golf R</a><a href=\"/audi-tuning.html\">Audi \u00b7 supported COBB models</a><a href=\"/ford-tuning.html\">Ford \u00b7 Focus, Fiesta &amp; Raptor</a><a href=\"/porsche-tuning.html\">Porsche \u00b7 modern &amp; vintage</a><details class=\"tbk-honda-menu tbk-platform-menu\"><summary>Honda &amp; Acura</summary><a href=\"/honda-tuning.html\">Honda &amp; Acura overview</a><a href=\"/honda-tuning.html#cobb\">COBB Accessport</a><a href=\"/honda-tuning.html#flashpro\">Hondata FlashPro</a><a href=\"/honda-tuning.html#hondata\">Hondata KPro &amp; s300</a></details><details class=\"tbk-honda-menu tbk-platform-menu\"><summary>BMW, Mazda &amp; Mitsubishi</summary><a href=\"/cobb-custom-tuning.html#make-bmw\">BMW \u00b7 supported COBB models</a><a href=\"/cobb-custom-tuning.html#make-mazda\">Mazda \u00b7 Mazdaspeed3 &amp; 6</a><a href=\"/cobb-custom-tuning.html#make-mitsubishi\">Mitsubishi \u00b7 Evo X</a></details><details class=\"tbk-honda-menu tbk-platform-menu\"><summary>Standalone ECU tuning</summary><a href=\"/standalone-ecu-tuning.html\">All standalone projects</a><a href=\"/haltech-tuning.html\">Haltech</a><a href=\"/link-ecu-tuning.html\">Link ECU</a><a href=\"/motec-tuning.html\">MoTeC</a><a href=\"/emtron-tuning.html\">Emtron</a><a href=\"/knowledge/maxxecu.html\">MaxxECU</a></details><a href=\"/cobb-custom-tuning.html\">COBB tuning overview</a><a href=\"/dyno-tuning/\">Dyno &amp; travel tuning</a>";document.querySelectorAll(".tbk-services-panel").forEach(panel=>{panel.innerHTML=menu;});})();
