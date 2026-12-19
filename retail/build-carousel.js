@@ -86,14 +86,13 @@ const slides=[
     "position": "center 70%"
   },
   {
-    "title": "STI / Dyno session archive",
-    "href": "/media.html",
-    "alt": "A grey STI during an archived AWD Tuning dyno session",
-    "src": "/assets/builds/sti-dyno-archive.webp",
-    "set": "/assets/builds/sti-dyno-archive-400.webp 400w, /assets/builds/sti-dyno-archive-720.webp 720w, /assets/builds/sti-dyno-archive.webp 1200w",
-    "width": 1200,
-    "height": 1600,
-    "position": "center 68%"
+    "title": "Rocket Bunny / Turbo FR-S on track",
+    "href": "/rocket-bunny-frs.html",
+    "alt": "Black number 3 Rocket Bunny FR-S cornering on track, with wide arches and a large rear wing",
+    "src": "/assets/builds/rocket-bunny-frs-track.jpg",
+    "set": "/assets/builds/rocket-bunny-frs-track.jpg 1440w",
+    "width": 1440,
+    "height": 960
   },
   {
     "title": "Mary / Q60 Red Sport",
@@ -123,14 +122,13 @@ const slides=[
     "height": 802
   },
   {
-    "title": "Cinderelli / Rear three-quarter",
-    "href": "/2024-wrx-cinderelli-e70.html",
-    "alt": "Rear three-quarter view of Cinderelli’s orange WRX at sunset",
-    "src": "/assets/builds/cinderelli-evening-rear.webp",
-    "set": "/assets/builds/cinderelli-evening-rear-400.webp 400w, /assets/builds/cinderelli-evening-rear-720.webp 720w, /assets/builds/cinderelli-evening-rear.webp 1200w",
-    "width": 1200,
-    "height": 900,
-    "position": "center 65%"
+    "title": "Skyline / Haltech dyno session",
+    "href": "/skyline-haltech-tuning.html#r32-2016",
+    "alt": "White Nissan Skyline R32 on AWD Tuning’s Mustang dyno",
+    "src": "/assets/platforms/r32-haltech-dyno-2016.webp",
+    "set": "/assets/platforms/r32-haltech-dyno-2016.webp 960w",
+    "width": 960,
+    "height": 720
   },
   {
     "title": "Juan / Haltech STI",
@@ -169,7 +167,7 @@ async function show(value,manual){
   const slide=slides[target];
   if(target===index)return;
   busy=true;
-  prev.disabled=next.disabled=true;
+  prev.setAttribute('aria-disabled','true');next.setAttribute('aria-disabled','true');
   root.setAttribute('aria-busy','true');
   clearTimeout(timer);
   const img=new Image();
@@ -185,7 +183,7 @@ async function show(value,manual){
     await img.decode();
     picture.replaceChildren(img);
     caption.href=slide.href;
-    caption.textContent=slide.title+' / Explore the build →';
+    caption.textContent=slide.title+' / Explore\u00a0the\u00a0build\u00a0→';
     index=target;
     count.textContent=(index+1)+' / '+slides.length;
     if(manual)status.textContent='Build '+(index+1)+' of '+slides.length+': '+slide.title;
@@ -194,7 +192,7 @@ async function show(value,manual){
     status.textContent='That photo could not load. Please try again.';
   }finally{
     busy=false;
-    prev.disabled=next.disabled=false;
+    prev.setAttribute('aria-disabled','false');next.setAttribute('aria-disabled','false');
     root.removeAttribute('aria-busy');
     schedule();
   }
@@ -221,5 +219,6 @@ if('IntersectionObserver' in window){
 }
 // No rotation or extra image request until the visitor chooses a control.
 count.textContent='1 / '+slides.length;
+caption.textContent=slides[0].title+' / Explore\u00a0the\u00a0build\u00a0→';
 controls.hidden=false;
 })();
