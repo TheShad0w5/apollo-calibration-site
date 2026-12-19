@@ -651,6 +651,7 @@
 
   document.head.append(style);
 
+  let settingsOrigin = null;
   const panel = document.createElement('section');
 
   panel.id = 'tbk-analytics-choice';
@@ -729,6 +730,8 @@
 
     panel.hidden = true;
     syncNoticeSize();
+    if (settingsOrigin?.isConnected) settingsOrigin.focus();
+    settingsOrigin = null;
 
     if (choice === 'yes') start();
 
@@ -755,6 +758,7 @@
     settings.textContent = 'Analytics preferences';
 
     settings.addEventListener('click', () => {
+      settingsOrigin = settings;
 
       replayInput.checked = replayChoice === 'yes';
 
