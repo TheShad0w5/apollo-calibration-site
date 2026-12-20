@@ -310,10 +310,34 @@
 // Carry a known build reference into the inquiry email without copying user input.
 (() => {
  const form = document.getElementById('inquiry-form') || document.getElementById('tune-intake');
- if (!form || !['/porsche-tuning.html','/subaru-wrx-sti-tuning.html','/shop.html'].includes(location.pathname)) return;
+ if (!form) return;
+ const matchedBuild = {
+  '/2015-2021-wrx-etuning.html':'chris-2016-wrx',
+  '/ej-wrx-sti-etuning.html':'chris-2020-sti',
+  '/2022-plus-wrx-etuning.html':'james-wrx'
+ }[location.pathname];
+ if (!matchedBuild && !['/porsche-tuning.html','/subaru-wrx-sti-tuning.html','/shop.html'].includes(location.pathname)) return;
  const labels = {'armando-wrx':'Armando’s 2015 WRX / MoTeC','thomas-2021-sti':'Thomas’s 2021 STI / COBB GTX3576R','corey-sti':'Corey’s 2005 STI / Haltech Elite 2500','chris-2020-sti':'Chris’s 2020 STI / stock-turbo flex fuel','chris-2016-wrx':'Chris’s 2016 WRX / FA20','thomas-sti':'Thomas’s 2005 STI / Haltech','juan-sti':'Juan’s 2013 STI / Haltech G30-900','brett-sti':'Brett’s 2020 STI / Haltech Nexus S3','david-link-sti':'David’s 2004 STI / Link ECU','jaycee-focus-rs':'Jaycee’s 2017 Focus RS','thomas-gr86':'Thomas’s 2024 GR86 / HKS turbo','mary-q60':'Mary’s 2018 Q60 Red Sport','911-cobb':'911 Turbo S / COBB results','macan-cobb':'Macan GTS / COBB','964-kinsler':'964 / Kinsler engine projects','james-wrx':'James’s WRX development','lucas-sti':'Lucas’s Emtron STI','link-wrx':'2004 WRX / Link ECU','cinderelli-wrx':'Cinderelli FA24 WRX','keith-sti':'Keith’s 2015 STI','2019-sti':'2019 STI / BCP turbo','krispy-lgt':'Krispy’s Legacy GT / Haltech','mary-legacy-specb':'Mary’s Legacy SpecB','rocket-bunny-frs':'Rocket Bunny FR-S / Emtron'};
- const key = new URLSearchParams(location.search).get('build');
+ const keys = new URLSearchParams(location.search).getAll('build');
+ const key = keys[0];
  if (!Object.hasOwn(labels,key)) return;
+ if (matchedBuild) {
+  if (keys.length !== 1 || key !== matchedBuild) return;
+  // An editable inquiry reference only. The visitor supplies their own vehicle.
+  const label = document.createElement('label');
+  label.className = 'form-note';
+  label.style.cssText = 'display:flex;align-items:center;gap:.75rem;min-height:44px';
+  const ref = document.createElement('input');
+  ref.type = 'checkbox'; ref.name = 'build_source'; ref.value = labels[key];
+  ref.defaultChecked = true;
+  ref.style.cssText = 'flex:none;width:1.25rem;height:1.25rem;min-height:0;margin:0';
+  label.append(ref, 'Include ' + labels[key] + ' as a reference for Keith (optional)');
+  form.prepend(label);
+  form.addEventListener('formdata', ({formData}) => {
+   if (!ref.checked) formData.delete('attribution_build');
+  });
+  return;
+ }
  const note = document.createElement('p'); note.className = 'form-note'; note.textContent = 'Build that brought you here: ' + labels[key] + '. Tell me about your own car below.';
  form.prepend(note);
  const field = document.createElement('input'); field.type = 'hidden'; field.name = 'build_source'; field.value = labels[key]; form.append(field);
@@ -412,6 +436,17 @@
  document.querySelectorAll('form[data-workspace-inquiry]').forEach(form=>{
   // Business inquiries are scoped individually; keep their next step on the form.
   if(form.querySelector('[name="business"]')||form.dataset.projectReview==='true')return;
+  // These forms already have an adjacent link to their own price comparison.
+  const quick=form.closest('.quick-inquiry');
+  const compare=location.pathname==='/subaru-wrx-sti-tuning.html'?'#subaru-accessport-options':
+    ['/2015-2021-wrx-etuning.html','/ej-wrx-sti-etuning.html','/2022-plus-wrx-etuning.html'].includes(location.pathname)?'#order-options':'';
+  if(compare&&quick?.querySelector('a[href="'+compare+'"]')&&document.getElementById(compare.slice(1))){
+   const note=document.createElement('p');note.className='form-note purchase-invoice-note';
+   const existing=document.createElement('a');existing.href='/existing-order.html';existing.textContent='Existing orders and payments';
+   note.append('Have an invoice? Pay through its link to avoid a duplicate order. ',existing);
+   form.append(note);
+   return;
+  }
   const box=document.createElement('aside');box.className='inquiry-purchase-path';box.setAttribute('aria-label','Buy tuning online');
   const title=document.createElement('strong');title.textContent='Ready to buy a listed tune?';
   const copy=document.createElement('p');copy.textContent='Choose your tune and pay online. Use the form for questions or custom work.';
@@ -419,8 +454,26 @@
   const invoice=document.createElement('p');invoice.className='purchase-invoice-note';invoice.textContent='Have an invoice? Pay through its link to avoid a duplicate order.';
   box.append(title,copy,link,invoice);form.prepend(box);
   const field=form.querySelector('[name="tuning_interest"]');if(!field)return;
-  const update=()=>{const label=field.value.split(' — ')[0],id=serviceIds[label];box.hidden=form.id==='tune-intake'&&/^Standalone\b/.test(field.value);box.style.display=box.hidden?'none':'';link.href=id?'/checkout?service='+id+'#setup':'/shop.html#service-menu';link.textContent=id?'Buy '+field.value:'Buy tuning online';};
-  field.addEventListener('change',update);update();
+  const platform=location.pathname==='/shop.html'&&form.id==='tune-intake'?form.querySelector('[name="platform"]'):null;
+  const conflict=id=>id?.startsWith('ap-')&&platform?.value&&platform.value!=='COBB Accessport';
+  const update=()=>{
+   const id=serviceIds[field.value.split(' — ')[0]];
+   const direct=id&&!conflict(id);
+   box.hidden=form.id==='tune-intake'&&/^Standalone\b/.test(field.value);
+   box.style.display=box.hidden?'none':'';
+   link.href=direct?'/checkout?service='+id+'#setup':'/shop.html#service-menu';
+   link.textContent=direct?'Buy '+field.value:'Buy tuning online';
+  };
+  field.addEventListener('change',update);
+  if(platform){
+   platform.addEventListener('change',update);
+   // The intake helper can also populate selections without a change event.
+   const guard=()=>{if(conflict(new URL(link.href).searchParams.get('service')))update();};
+   window.addEventListener('pageshow',guard);
+   link.addEventListener('click',guard);
+   link.addEventListener('auxclick',guard);
+  }
+  update();
  });
 })();
 

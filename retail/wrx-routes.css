@@ -1,0 +1,11 @@
+/* Generation links stay available without a script or stored preferences. */
+body.tbk-brand .wrx-routes{display:block;width:100%;max-width:768px;margin:20px 0 0}
+body.tbk-brand .wrx-routes>strong{display:block;margin:0 0 9px;color:#f4f6fa;font-size:1rem;line-height:1.4}
+body.tbk-brand .wrx-routes>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body.tbk-brand .wrx-routes a{display:flex;margin:0;flex-direction:column;justify-content:center;align-items:flex-start;min-height:60px;padding:8px 10px;color:#f6f8fb;background:#152233;border:1px solid #465a71;border-radius:6px;font-size:1rem;line-height:1.45;font-weight:750;text-decoration:none;text-transform:none;letter-spacing:normal}
+body.tbk-brand .wrx-routes a span{color:#ffab6e;font-size:.87rem;font-weight:600}
+body.tbk-brand .wrx-routes a:hover,body.tbk-brand .wrx-routes a:focus-visible{background:#1e3046;border-color:#ff974b}
+body.tbk-brand .wrx-routes a:focus-visible{outline:3px solid #ffab6e;outline-offset:2px}
+@media(max-width:830px){body.tbk-brand .wrx-routes>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){body.tbk-brand .wrx-routes a{font-size:.92rem;padding:9px 7px}}
+@media(max-width:315px){body.tbk-brand .wrx-routes>div{grid-template-columns:1fr}}
