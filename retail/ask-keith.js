@@ -149,7 +149,8 @@
         return {};
       }
       let saved = JSON.parse(sessionStorage.getItem(adDetailKey) || '{}');
-      if (query.has('utm_source')) {
+      // Keep device, keyword and network labels with their original campaign.
+      if (['utm_source','utm_medium','utm_campaign','utm_content','gclid','gbraid','wbraid','oppref'].some(k=>query.has(k))) {
         saved = {};
         if (query.get('utm_source') === 'google' && query.get('utm_medium') === 'cpc') {
           for (const name of Object.keys(adDetailRules)) saved[name] = query.get(name);
@@ -301,7 +302,7 @@
  // Reuse that request instead of initializing measurement twice.
  if (document.querySelector('script[src^="/site-measurement.js"]')) return;
  const script = document.createElement('script');
- script.src = '/site-measurement.js'; script.defer = true;
+ script.src = '/site-measurement.js?v=20261221-order-review'; script.defer = true;
  document.head.append(script);
 })();
 

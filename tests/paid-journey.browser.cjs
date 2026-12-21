@@ -144,7 +144,13 @@ async function run(){
   const checkoutHandle=await checkoutLink.elementHandle();
   await checkoutHandle.evaluate(a=>{
     a.id='checkout-test';
+    // A canceled click must not start checkout. Exercise the real new-tab
+    // path next, suppressing navigation only after the document handler.
     a.addEventListener('click',e=>e.preventDefault(),{once:true});
+    a.click();
+    if(a.href.includes('utm_source'))throw Error('Decorated a canceled action');
+    a.target='_blank';
+    window.addEventListener('click',e=>e.preventDefault(),{once:true});
     a.click();
   });
   assert.match(await checkoutHandle.getAttribute('href'),/utm_source=chatgpt/);

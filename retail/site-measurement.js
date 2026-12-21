@@ -163,7 +163,7 @@
     const subaruForm=paths.includes(location.pathname) && formId==='inquiry-form';
     const sharedForm=(location.pathname==='/shop.html' && formId==='tune-intake') ||
       (['/','/index.html'].includes(location.pathname) && formId==='inquiry-form');
-    if(!inquiryId || !(subaruForm || (sharedForm && subaruSetup===true)))return;
+    if(event.detail?.openAIAtSave===false || !inquiryId || !(subaruForm || (sharedForm && subaruSetup===true)))return;
     try {
       const click=savedOpenAIClick();
       if(!click)return;
@@ -635,11 +635,13 @@
 
     const time = pending?.time;
 
-    if (!time || Date.now() - time > 60 * 60 * 1000 || time > Date.now()) return;
+    if (!Number.isFinite(time) || time <= 0 || Date.now() - time > 60 * 60 * 1000 || time > Date.now()) return;
 
     try { sessionStorage.removeItem(pendingKey); } catch { return; }
 
-    if (adsStarted && adsChoice === 'yes' && !privacySignal && !internalVisit) {
+    // A receipt proves save success, independently of permission to report it.
+    if (pending.analyticsAtSave !== true) return;
+    if (pending.adsAtSave === true && adsStarted && adsChoice === 'yes' && !privacySignal && !internalVisit) {
 
       tag('event', 'conversion', {...page(), send_to:inquiryConversion, value:1.0, currency:'USD', transaction_id:receipt});
 
@@ -681,7 +683,7 @@
 
     event('page_view');
 
-    confirmation();
+    if (analyticsAllowedNow()) confirmation();
 
   }
 
@@ -881,6 +883,8 @@
   });
 
   const checkoutLinks=new Set();
+  let checkoutPending=false;
+  window.addEventListener('pageshow',()=>{checkoutPending=false;});
   function resetCheckoutParams(url){
     for(const k of ['tbk_measure','tbk_consent','utm_source','utm_medium','utm_campaign','utm_content','vehicle','build','oppref'])url.searchParams.delete(k);
     let internal=internalVisit;
@@ -934,8 +938,12 @@
 
     const channel = url.protocol === 'mailto:' ? 'email' : url.protocol === 'tel:' ? 'phone' : url.protocol === 'sms:' ? 'sms' : url.hostname === 'wa.me' ? 'whatsapp' : url.hostname === 'calendar.google.com' ? 'booking' : '';
 
-    const checkout = (url.origin===location.origin && ['/tune','/checkout'].includes(url.pathname)) || (url.hostname==='tbk-store-production.keith-787.workers.dev'&&['/shop','/ecutek'].includes(url.pathname));
+    const checkout = (url.origin===location.origin && ['/tune','/tune/','/checkout'].includes(url.pathname)) || (url.hostname==='tbk-store-production.keith-787.workers.dev'&&['/shop','/ecutek'].includes(url.pathname));
 
+    const sameTab=checkout && e.button===0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey &&
+      (!link.target || link.target.toLowerCase()==='_self') && !link.hasAttribute('download');
+    if(checkout&&e.defaultPrevented)return;
+    if(sameTab&&checkoutPending){e.preventDefault();return;}
     if(checkout){
       // A reused checkout link must not carry a previous visitor choice or token.
       resetCheckoutParams(url);
@@ -955,13 +963,15 @@
 
     }
 
-    if(checkout&&purchaseGranted()&&!e.defaultPrevented&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&!link.target&&!link.hasAttribute('download')){
+    if(sameTab&&purchaseGranted()){
+      checkoutPending=true;
 
       e.preventDefault();
-      const token=await purchaseContext();
+      const token=await purchaseContext().catch(()=>null);
       if(token&&purchaseGranted())url.searchParams.set('tbk_measure',token);
       trimCheckout(url);
-      location.assign(url.href);return;
+      try{location.assign(url.href);}finally{checkoutPending=false;}
+      return;
 
     }
 
@@ -1024,6 +1034,10 @@
     }
   });
 
+  // A receipt returned after refusal cannot be resurrected by a later opt-in.
+  if(location.pathname === inquiryReturnPath && !analyticsAllowedNow()){
+    try{sessionStorage.removeItem(pendingKey);}catch{}
+  }
   window.addEventListener('pageshow', () => {
 
     // A back/forward-cache restore must also honor revocation and expiry.

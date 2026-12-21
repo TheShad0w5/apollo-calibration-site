@@ -20,7 +20,9 @@
    'attribution_source','attribution_medium','attribution_campaign','attribution_content'];
   const analyticsKeys=[...campaignKeys,'landing_page','service_page','attribution_vehicle','attribution_build'];
   const adsKeys=['utm_term','ads_device','ads_network','ads_matchtype'];
-  function trimMeasurement(fields){
+  function permission(){
+   // This snapshot can only narrow while a save is pending. A fresh choice
+   // must never give credit to a previously unmeasured or retried request.
    let analytics=false,ads=false,openai=false;
    try{
     const q=new URLSearchParams(location.search);
@@ -30,6 +32,25 @@
     ads=analytics&&localStorage.getItem('tbk-ad-measurement-choice')==='yes';
     openai=ads&&localStorage.getItem('tbk-openai-ad-measurement-v1')==='yes';
    }catch{analytics=ads=openai=false;}
+   return {analytics,ads,openai};
+  }
+  let activeScope = null;
+  function restrictScope() {
+   if(!activeScope)return;
+   const current=permission();
+   let changed=false;
+   for(const k of ['analytics','ads','openai']){
+    if(activeScope[k]&&!current[k]){activeScope[k]=false;changed=true;}
+   }
+   if(changed&&attempt?.scope===activeScope){
+    try{sessionStorage.setItem(storageKey,JSON.stringify(attempt))}catch{}
+   }
+  }
+  window.addEventListener('storage',restrictScope);
+  document.addEventListener('click',e=>{
+   if(e.target.closest?.('#tbk-analytics-choice button[data-choice]'))restrictScope();
+  });
+  function trimMeasurement(fields,{analytics,ads,openai}){
    if(!analytics)for(const k of analyticsKeys)fields.delete(k);
    if(!ads)for(const k of [...adsKeys,'measurement_ads','measurement_token'])fields.delete(k);
    if(!openai&&fields.get('utm_source')==='chatgpt'&&fields.get('utm_medium')==='paid'){
@@ -63,17 +84,23 @@
    if(reusable&&shop&&referenceFormat.test(old.reference))retry.set('inquiry_reference',old.reference);
    if(reusable&&(old.fingerprint===await fingerprint(retry)||(!old.core&&old.fingerprint===await fingerprint(retry,true)))){
     if(shop&&referenceFormat.test(old.reference)){fields.set('inquiry_reference',old.reference);showReference(old.reference)}
+    // Unconfirmed older submissions lack permission evidence. Keep their ID
+    // for safe retries but never acquire optional credit retrospectively.
+    for(const k of ['analytics','ads','openai'])activeScope[k]=activeScope[k]&&old.scope?.[k]===true;
+    old.scope=activeScope;
+    try{sessionStorage.setItem(storageKey,JSON.stringify(old))}catch{}
     return old;
    }
    if(shop&&old?.reference===reference){
     reference=freshReference();fields.set('inquiry_reference',reference);showReference(reference);
    }
-   const record={id:newId(),fingerprint:await fingerprint(fields),time:now,core:true};
+   const record={id:newId(),fingerprint:await fingerprint(fields),time:now,core:true,scope:activeScope};
    if(shop)record.reference=reference;
    try{sessionStorage.setItem(storageKey,JSON.stringify(record))}catch{}
    return record;
   }
   function recover(message){
+   activeScope=null;
    button.disabled=false;status.textContent=message;
    status.tabIndex=-1;status.focus();
   }
@@ -84,6 +111,7 @@
   });
   form.addEventListener('submit',async event=>{
    event.preventDefault();if(button.disabled)return;button.disabled=true;
+   activeScope=permission();
    let fields;
    try{
     fields=new URLSearchParams(new FormData(form));
@@ -98,11 +126,13 @@
    // Reuse the existing anonymous, revocable measurement context. Saving a
    // form never qualifies it. Tokens never enter email, URLs or form details.
    const preparation={};
-   window.dispatchEvent(new CustomEvent('tuning_inquiry_prepare',{detail:preparation}));
+   restrictScope();
+   if(activeScope.ads)window.dispatchEvent(new CustomEvent('tuning_inquiry_prepare',{detail:preparation}));
    try{const token=await preparation.measurement;if(/^[a-f0-9]{64}$/.test(token||'')){fields.set('measurement_token',token);fields.set('measurement_ads','yes');}}catch{}
    try{
     // Recheck after awaiting the optional context, immediately before sending.
-    trimMeasurement(fields);
+    restrictScope();
+    trimMeasurement(fields,activeScope);
     const controller=typeof AbortController==='function'?new AbortController():null;
     const timer=controller?setTimeout(()=>controller.abort(),30000):null;
     let response,result;
@@ -113,15 +143,18 @@
     if(response.status===409)throw Error('An earlier inquiry may already be saved. Please email keith@tunedbykeith.com to check before submitting again.');
     if(!response.ok||result.saved!==true||result.inquiryId!==submissionId)throw Error(result.error||'Your inquiry could not be saved. Please retry or email keith@tunedbykeith.com.');
    }catch(error){recover(error instanceof TypeError||error instanceof SyntaxError||error.name==='AbortError'?'We could not confirm the save. Your details are still here. Retry without changing them or email keith@tunedbykeith.com.':error.message);return;}
+   restrictScope();
+   const {analytics:analyticsAtSave,ads:adsAtSave,openai:openAIAtSave}=activeScope;
+   activeScope=null;
    const source=new URLSearchParams(location.search),destination=new URL('/inquiry-received.html',location.origin);
    let internal=source.get('tbk_test')==='1'||source.get('tbk_owner')==='1'||source.get('utm_source')==='qa'&&source.get('utm_medium')==='test';
    try{internal=internal||sessionStorage.getItem('tbk-measurement-test')==='1'||localStorage.getItem('tbk-owner-exclude-v1')==='1';}catch{}
    if(internal)destination.searchParams.set('tbk_test','1');
-   try{sessionStorage.removeItem(storageKey);sessionStorage.setItem('tbk-inquiry-pending',JSON.stringify({time:Date.now(),receipt:submissionId,workspace_saved:true,inquiry_page:location.pathname,build_source:source.get('build')}));destination.searchParams.set('inquiry_receipt',submissionId);}catch{}
+   try{sessionStorage.removeItem(storageKey);sessionStorage.setItem('tbk-inquiry-pending',JSON.stringify({time:Date.now(),receipt:submissionId,workspace_saved:true,analyticsAtSave,adsAtSave,inquiry_page:location.pathname,build_source:analyticsAtSave?source.get('build'):null}));destination.searchParams.set('inquiry_receipt',submissionId);}catch{}
    // Share only the classification locally. No vehicle or customer text in pixels.
    const subaruSetup=/\b(?:wrx|sti)\b/i.test(fields.get('vehicle')||'') &&
     !/\b(?:ecutek|porsche|hondata|brz|gr86)\b/i.test([fields.get('platform'),fields.get('tuning_interest'),fields.get('service')].join(' '));
-   const detail={inquiryId:submissionId,formId:form.id,subaruSetup};
+   const detail={inquiryId:submissionId,formId:form.id,subaruSetup,openAIAtSave};
    window.dispatchEvent(new CustomEvent('tuning_inquiry_saved',{detail}));
    if(detail.subaruLeadReceipt)destination.searchParams.set('subaru_inquiry_receipt',submissionId);
    confirmed=true;attempt=undefined;status.textContent='Your inquiry was saved.';
