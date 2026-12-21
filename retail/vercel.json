@@ -148,17 +148,17 @@
     },
     {
       "source": "/checkout",
-      "destination": "https://tbk-store-production.keith-787.workers.dev/shop#setup",
+      "destination": "https://orders.tunedbykeith.com/shop#setup",
       "permanent": false
     },
     {
       "source": "/tune",
-      "destination": "https://tbk-store-production.keith-787.workers.dev/shop?referral=awdtuning-qr#setup",
+      "destination": "https://orders.tunedbykeith.com/shop?referral=awdtuning-qr#setup",
       "permanent": false
     },
     {
       "source": "/tune/",
-      "destination": "https://tbk-store-production.keith-787.workers.dev/shop?referral=awdtuning-qr#setup",
+      "destination": "https://orders.tunedbykeith.com/shop?referral=awdtuning-qr#setup",
       "permanent": false
     },
     {
