@@ -20,13 +20,21 @@
   if(open){event.preventDefault();closeMenu(open);open.querySelector('summary').focus();}
  });
  header.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button>0)return;
   if(event.target.closest('a[href]')){closeMenu(mobile);closeMenu(desktop);}
  });
  document.addEventListener('click',event=>dismissOutside(event.target));
  document.addEventListener('focusin',event=>dismissOutside(event.target));
- window.matchMedia?.('(max-width:1000px)')?.addEventListener?.('change',()=>{
+ window.matchMedia?.('(max-width:1000px)')?.addEventListener?.('change',({matches})=>{
+  const active=document.activeElement;
+  const desktopNav=desktop?.closest('.tbk-desktop-navigation');
+  const departing=matches?desktopNav:mobile;
   closeMenu(desktop);
   closeMenu(mobile);
+  if(!departing?.contains(active))return;
+  if(matches){mobile?.querySelector('summary')?.focus();return;}
+  const direct=active.href&&[...(desktopNav?.children||[])].find(link=>link.href===active.href);
+  (direct||desktop?.querySelector('summary'))?.focus();
  });
 })();
 // Shared logo-first header; native details supports keyboard and touch.
