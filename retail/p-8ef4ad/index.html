@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private preview</title><style>body{background:#0d131b;color:white;font:16px Arial;display:grid;place-items:center;min-height:90vh}input,button{display:block;padding:14px;margin:12px 0;font:inherit;border:0;border-radius:5px}button{background:#ff6336;font-weight:bold;width:100%}</style><form><h2>Private preview</h2><input type=password required placeholder="Access code" aria-label="Access code"><button>Open preview</button><p role=status></p></form><script>
+document.querySelector('form').onsubmit=async e=>{
+e.preventDefault()
+let status=document.querySelector('p')
+status.textContent='Opening…'
+try{
+const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(document.querySelector('input').value.trim()))
+const key=await crypto.subtle.importKey('raw',hash,'AES-GCM',false,['decrypt'])
+const response=await fetch('/p-8ef4ad/data.bin',{cache:'no-store'})
+if(!response.ok)throw Error()
+const bytes=new Uint8Array(await response.arrayBuffer())
+const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))
+document.open();document.write(new TextDecoder().decode(plain));document.close()
+}catch{status.textContent='Check your access code and connection.'}
+}</script>
