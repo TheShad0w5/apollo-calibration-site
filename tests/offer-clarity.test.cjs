@@ -7,15 +7,18 @@ assert.match(prep,/Accessport single-fuel tunes include up to eight revisions; A
 assert.match(prep,/initial calibration counts as revision 1 within the included allowance/);
 const landing=fs.readFileSync('retail/subaru-wrx-sti-tuning.html','utf8');
 assert.match(landing,/href="\/checkout\?service=ap-single#setup"/);
-assert.match(landing,/href="#generation">Find My WRX or STI Tune/);
+assert.match(landing,/href="#subaru-accessport-options">Compare &amp; order a tune/);
+for(const anchor of ["inquiry-form","subaru-accessport-options"])assert.ok(landing.includes('id="'+anchor+'"'));
 assert.match(landing,/href="#inquiry-form">Ask Keith about my setup/);
-assert.match(landing,/<div class="hero-actions"><a class="button" href="#generation">/);
+assert.match(landing,/<div class="hero-actions"><a class="button" href="#inquiry-form">/);
 console.log('Offer scope and buyer/requirements/inquiry routes passed');
 
 const shop=fs.readFileSync('retail/shop.html','utf8');
-const {JSDOM}=require('C:/Users/TheSh/Documents/Codex/2026-09-28/let/work/admin-unified/test-tools/node_modules/jsdom/lib/api.js');
+const {JSDOM}=require('jsdom');
 const document=new JSDOM(shop).window.document;
 assert.match(shop,/Standalone ECU tuning/);
+assert.match(shop,/four one-hour live sessions/);
+assert.equal(document.querySelectorAll("a.package-example").length,3);
 assert.match(shop,/\$500/);
 assert.match(shop,/project review/i);
 assert.doesNotMatch(shop,/data-checkout-service="standalone-/);

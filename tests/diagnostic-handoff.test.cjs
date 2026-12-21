@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {JSDOM}=require('C:/Users/TheSh/Documents/Codex/2026-09-28/let/work/admin-unified/test-tools/node_modules/jsdom/lib/api.js');
+const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'../retail'),shop=fs.readFileSync(path.join(root,'shop.html'),'utf8'),script=fs.readFileSync(path.join(root,'tune-intake.js'),'utf8');
 for(const [name,platform]of [['common-link-g4x-startup-problems.html','Link ECU'],['common-emtron-trigger-setup-mistakes.html','Emtron'],['motec-ref-sync-troubleshooting.html','MoTeC']]){
  const source=new JSDOM(fs.readFileSync(path.join(root,name),'utf8'),{url:'https://www.tunedbykeith.com/'+name});
