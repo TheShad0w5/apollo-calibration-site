@@ -21,7 +21,7 @@ assert.ok(readInquiry(new URLSearchParams({name:'Business',email:'shop@example.c
 const measurement=readFileSync(new URL('retail/site-measurement.js',import.meta.url),'utf8');
 const confirmation=measurement.slice(measurement.indexOf('  function confirmation()'),measurement.indexOf('  function start()'));
 for(const saved of [false,true])for(const internal of [false,true])for(const consent of ['yes','no']){
- const data=new Map([['pending',JSON.stringify({workspace_saved:saved,receipt:id(2),time:Date.now(),inquiry_page:'/'})]]),tags=[];
+ const data=new Map([['pending',JSON.stringify({workspace_saved:saved,receipt:id(2),time:Date.now(),analyticsAtSave:true,adsAtSave:true,inquiry_page:'/'})]]),tags=[];
  const context={URLSearchParams,Date,choice:'yes',location:{origin:'https://www.tunedbykeith.com',pathname:'/inquiry-received.html',search:'?inquiry_receipt='+id(2)},referrer:'https://www.tunedbykeith.com/',document:{referrer:'https://www.tunedbykeith.com/'},pendingKey:'pending',sessionStorage:{getItem:k=>data.get(k),removeItem:k=>data.delete(k)},internalVisit:internal,privacySignal:false,adsStarted:true,adsChoice:consent,inquiryConversion:'fixture',page:()=>({}),tag:(...v)=>tags.push(v),event(){},inquiryPages:new Set(),builds:new Set()};
  vm.createContext(context);vm.runInContext(confirmation,context);vm.runInContext('confirmation();confirmation()',context);assert.equal(tags.length,saved&&!internal&&consent==='yes'?1:0);if(tags.length)assert.equal(tags[0][2].transaction_id,id(2));
 }
