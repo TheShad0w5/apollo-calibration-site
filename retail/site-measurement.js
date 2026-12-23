@@ -975,6 +975,16 @@
 
     }
 
+    // Only the public referral guide. These are navigation events, never sales or leads.
+    if (location.pathname === '/referrals.html' && !e.defaultPrevented && e.button === 0 &&
+        link.closest('#referrals') && !link.hasAttribute('download') && url.origin === location.origin && !url.search) {
+      if (url.pathname === '/existing-order.html' && url.hash === '#find-order') {
+        event('referral_order_click', {send_to: id});
+      } else if (url.pathname === '/shop.html' && url.hash === '#new-tunes') {
+        event('referral_tunes_click', {send_to: id});
+      }
+    }
+
     if (channel) event('contact_click', {contact_method:channel});
 
     const guides = new Set(['/downloads/subaru-etuning-process.pdf', '/downloads/subaru-datalogging-guide.pdf', '/downloads/vehicle-tuning-readiness-checklist.pdf']);
