@@ -18,6 +18,7 @@
     'MoTeC': ['Plan your MoTeC project', 'Which ECU and engine are you running? Tell me what works today and what you want to change. Include the firmware or package if known. I’ll review the scope before quoting.'],
     'Link ECU': ['Plan your Link ECU project', 'Tell me your engine, Link model and fuel. Is this a first start, a running car or a specific problem? I’ll review the project before quoting.'],
     'Emtron': ['Plan your Emtron project', 'Tell me about the engine, your Emtron model and how you use the car. Include the behavior you most want to improve so I can scope the work.'],
+    'MaxxECU': ['Plan your MaxxECU project', 'Tell me your engine, MaxxECU model and what you want to change. Does the car run? Include your MTune version if you know it. I’ll review the setup before quoting.'],
     'Haltech': ['Plan your Haltech project', 'Tell me the engine, ECU model, wiring status and whether the car runs. I’ll check what you need for the next step and quote the work.']
   };
   const kind = one('platform');
