@@ -30,7 +30,7 @@ if(fromReview){
  interest.value = reviewInterest;
  platform.value = ecutekReviewPlatform;
  d();
- t.elements.vehicle.placeholder = "e.g. 2024 Toyota GR86";
+ t.elements.vehicle.placeholder = review === "hks-gr86" || r.get("build") === "thomas-gr86" ? "e.g. 2024 Toyota GR86" : "e.g. 2017 BRZ or 2024 GR86";
  // Discard a suggested companion field when the customer changes direction.
  interest.addEventListener("change", () => {
   if(interest.value !== reviewInterest && interest.value !== ecutekReviewInterest &&
