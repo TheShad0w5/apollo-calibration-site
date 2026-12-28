@@ -928,6 +928,12 @@
 
   });
 
+  const guides = new Set(['/downloads/subaru-etuning-process.pdf', '/downloads/subaru-datalogging-guide.pdf', '/downloads/vehicle-tuning-readiness-checklist.pdf']);
+  // Only these public download links qualify. The welcome examples open previews.
+  const remoteGuideDownloads = new Set([
+    'https://tbk-store-production.keith-787.workers.dev/guides/Tuned_By_Keith_EJ_Remote_Tuning_Guide.pdf?download=1',
+    'https://tbk-store-production.keith-787.workers.dev/guides/Tuned_By_Keith_FA20_Remote_Tuning_Guide.pdf?download=1'
+  ]);
   const checkoutLinks=new Set();
   let checkoutPending=false;
   window.addEventListener('pageshow',()=>{checkoutPending=false;});
@@ -1033,9 +1039,9 @@
 
     if (channel) event('contact_click', {contact_method:channel});
 
-    const guides = new Set(['/downloads/subaru-etuning-process.pdf', '/downloads/subaru-datalogging-guide.pdf', '/downloads/vehicle-tuning-readiness-checklist.pdf']);
-
-    if (url.origin === location.origin && guides.has(url.pathname)) event('guide_download', {guide_path:url.pathname});
+    if (!e.defaultPrevented && ((url.origin === location.origin && guides.has(url.pathname)) || remoteGuideDownloads.has(url.href))) {
+      event('guide_download', {guide_path:url.pathname, send_to:id});
+    }
 
     if (url.origin === location.origin && inquiryPages.has(url.pathname) && ['#request', '#inquiry-form', '#contact', '#ask-about-setup', '#setup-review'].includes(url.hash)) {
 

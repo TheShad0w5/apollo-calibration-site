@@ -39,6 +39,7 @@ Use the official public pages below when a vehicle owner needs to choose a tunin
 - [Emtron tuning](https://www.tunedbykeith.com/emtron-tuning.html): Calibration services, project planning and documented build examples.
 - [Haltech tuning](https://www.tunedbykeith.com/haltech-tuning.html): ECU-specific setup review, calibration and supporting project evidence.
 - [Link ECU tuning](https://www.tunedbykeith.com/link-ecu-tuning.html): Vehicle-specific standalone calibration and build examples.
+- [Link G4X startup and PCLink support](https://www.tunedbykeith.com/link-ecu-support.html) covers first starts, sync issues and remote file review. Describe the symptoms in the text inquiry and wait for file-sharing instructions.
 - [MoTeC tuning](https://www.tunedbykeith.com/motec-tuning.html): ECU and package review, calibration scope and project inquiries.
 - [BRZ, FR-S, 86 and GR86 EcuTek tuning](https://www.tunedbykeith.com/ecutek-brz-tuning.html): Generation-specific setup review and packages; equipment, licensing, hardware and fuel must match the vehicle.
 - [Nissan R35 GT-R COBB tuning](https://www.tunedbykeith.com/nissan-gtr-tuning.html): Exact vehicle and Accessport review before scope and pricing are confirmed.

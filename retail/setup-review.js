@@ -28,7 +28,18 @@
     /^ecutek-fa2(?:0|4)-(?:na|boosted-single|boosted-flex)$/.test(sku) &&
     form.querySelector('input[name=service]:enabled')?.value === sku &&
     platform?.value === 'EcuTek — BRZ / FR-S / 86 / GR86';
-  if (!fromGuide && !fromKit) return;
+  // A direct quote link already selects both fields. Keep them editable and
+  // avoid suggesting checkout before the visitor has described the work.
+  const scope = new Map([
+    ['diagnostic-support', ['ECU & datalog troubleshooting — individual quote',
+      'Describe the problem', 'What happens, when did it start and what changed? Include the ECU model and mention any logs you have.']],
+    ['standalone', ['Standalone project / additional work — individual quote',
+      'Request a tune quote', 'Include your engine, ECU model, fuel and goals. I’ll review your setup before confirming a price.']]
+  ]).get(sku);
+  const fromQuote = scope && !params.has('equipment') &&
+    ['Link ECU', 'Emtron', 'MoTeC', 'Haltech', 'MaxxECU', 'Standalone ECU / other'].includes(kind) &&
+    platform?.value === kind && interest?.value === scope[0];
+  if (!fromGuide && !fromKit && !fromQuote) return;
 
   const title = document.querySelector('#request > div > h2');
   const label = title?.previousElementSibling;
@@ -38,7 +49,7 @@
   if (!platform || !interest || !title || !label || !description || !box || !intro) return;
 
   const selection = [platform.value, interest.value];
-  const [question, body] = fromKit ?
+  const [question, body] = fromQuote ? scope.slice(1) : fromKit ?
     ['What EcuTek gear do you need?', 'Tell me which interface and licenses you have, even if the answer is “none.” I’ll check what you can reuse and what you still need for this tune.'] : quoted[kind];
   const titleNodes = [label, title, description];
   const original = titleNodes.map(node => node.textContent);
@@ -56,7 +67,7 @@
     else anchor.after(box);
   }
   // Clear only the suggested companion, never a shopper's own replacement.
-  let suggested = true;
+  let suggested = !fromQuote;
   function dropSuggestion(event) {
     const other = event.target === interest ? platform : interest;
     const index = other === platform ? 0 : 1;
