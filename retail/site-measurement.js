@@ -120,11 +120,15 @@
 
 
 
+  // A history entry is not a new ad click. Keep the latest eligible session labels.
+  let historyVisit = globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'back_forward';
+  globalThis.addEventListener?.('pageshow', e => { if (e?.persisted) historyVisit = true; });
+
   function captureOpenAIClick() {
 
     if (!openAIMeasurementAllowed()) { clearOpenAIMeasurement(); return; }
 
-    // Read the live URL so restored pages and consent changes use current state.
+    if (historyVisit) { savedOpenAIClick(); return; }
 
     const query = new URLSearchParams(location.search);
 
@@ -415,7 +419,7 @@
 
   for (const [param, field] of Object.entries({utm_source:'campaign_source', utm_medium:'campaign_medium', utm_campaign:'campaign_name', utm_content:'campaign_content'})) {
 
-    const value = query.get(param) || '';
+    const value = historyVisit ? '' : query.get(param) || '';
 
     if (/^[a-zA-Z0-9_.-]{1,100}$/.test(value)) campaign[field] = value;
 
@@ -427,7 +431,7 @@
 
     const url = new URL(location.origin + location.pathname);
 
-    if (choice === 'yes' && adsChoice === 'yes' && !privacySignal && !isTest) {
+    if (!historyVisit && choice === 'yes' && adsChoice === 'yes' && !privacySignal && !isTest) {
 
       for (const name of ['gclid', 'gbraid', 'wbraid']) {
 
@@ -461,18 +465,55 @@
 
   const inquiryPages = new Set(['/audi-tuning.html','/honda-tuning.html','/nissan-gtr-tuning.html','/volkswagen-tuning.html','/business-support.html','/ej-wrx-sti-etuning.html', '/2015-2021-wrx-etuning.html', '/2022-plus-wrx-etuning.html', '/porsche-tuning.html', '/subaru-wrx-sti-tuning.html', '/shop.html', '/', '/index.html', '/dyno-tuning/']);
 
-  const builds = new Set(['juan-sti','brett-sti','thomas-sti','thomas-gr86','mary-q60','david-link-sti','jaycee-focus-rs','chris-2020-sti','chris-2016-wrx','911-cobb','macan-cobb','964-kinsler','james-wrx','lucas-sti','cinderelli-wrx','keith-sti','2019-sti','link-wrx']);
-
-  const sourceBuild = builds.has(query.get('build')) ? query.get('build') : '';
-
+  // Public project references only. A video and its build story share one ID.
+  const projects = [
+    ['juan-sti','subaru','/juan-2013-sti-haltech-build.html'],
+    ['brett-sti','subaru','/brett-2020-sti-haltech-nexus-s3.html'],
+    ['thomas-sti','subaru','/thomas-2004-sti-haltech-build.html'],
+    ['thomas-2021-sti','subaru','/thomas-2021-sti-cobb-build.html'],
+    ['corey-sti','subaru','/corey-2005-sti-haltech-build.html'],
+    ['david-link-sti','subaru','/david-2004-sti-link-build.html','/david-sti-dyno-video.html'],
+    ['chris-2020-sti','subaru','/chris-2020-sti-flex-fuel.html'],
+    ['chris-2016-wrx','subaru','/chris-2016-wrx-fa20-build.html'],
+    ['james-wrx','subaru','/james-2024-wrx-build.html'],
+    ['lucas-sti','subaru','/lucas-2018-sti-emtron.html','/lucas-sti-dyno-video.html'],
+    ['cinderelli-wrx','subaru','/2024-wrx-cinderelli-e70.html'],
+    ['keith-sti','subaru','/keith-2015-sti.html'],
+    ['2019-sti','subaru','/2019-sti-bcp-turbo-93-octane.html'],
+    ['link-wrx','subaru','/2004-wrx-link-autocross.html'],
+    ['armando-wrx','subaru','/armando-2015-wrx-motec-build.html','/armando-wrx-dyno-video.html'],
+    ['krispy-lgt','subaru','/krispy-2005-legacy-gt-haltech.html'],
+    ['mary-legacy-specb','subaru','/mary-2009-legacy-specb-build.html'],
+    ['thomas-gr86','toyota','/thomas-2024-gr86-hks-turbo.html'],
+    ['rocket-bunny-frs','scion','/rocket-bunny-frs.html'],
+    ['mary-q60','infiniti','/mary-2018-infiniti-q60-red-sport.html'],
+    ['jaycee-focus-rs','ford','/jaycee-2017-focus-rs-build.html'],
+    ['911-cobb','porsche','/porsche-911-turbo-s-cobb-results.html'],
+    ['964-kinsler','porsche','/porsche-964-kinsler-engine-tuning.html'],
+    ['macan-cobb','porsche']
+  ];
+  const buildVehicles = new Map();
+  const pageBuilds = new Map();
+  for (const [id,make,...paths] of projects) {
+    buildVehicles.set(id,make);
+    for (const path of paths) pageBuilds.set(path,id);
+  }
+  const builds = new Set(buildVehicles.keys());
+  const sourceBuild = builds.has(query.get('build')) && query.getAll('build').length === 1 ? query.get('build') : '';
   const context = {inquiry_page:location.pathname, ...(sourceBuild ? {build_source:sourceBuild} : {})};
-
-
-
   const attributionKey='tbk-campaign-attribution';
-  const vehicleForPage=new Map([['/audi-tuning.html','audi'],['/honda-tuning.html','honda'],['/nissan-gtr-tuning.html','nissan'],['/skyline-haltech-tuning.html','nissan'],['/volkswagen-tuning.html','volkswagen']]);
-
-  const pageBuilds={'/james-2024-wrx-build.html':'james-wrx','/thomas-2004-sti-haltech-build.html':'thomas-sti','/thomas-2024-gr86-hks-turbo.html':'thomas-gr86','/mary-2018-infiniti-q60-red-sport.html':'mary-q60','/david-2004-sti-link-build.html':'david-link-sti','/jaycee-2017-focus-rs-build.html':'jaycee-focus-rs','/chris-2020-sti-flex-fuel.html':'chris-2020-sti','/chris-2016-wrx-fa20-build.html':'chris-2016-wrx','/porsche-911-turbo-s-cobb-results.html':'911-cobb','/porsche-964-kinsler-engine-tuning.html':'964-kinsler','/lucas-2018-sti-emtron.html':'lucas-sti','/2024-wrx-cinderelli-e70.html':'cinderelli-wrx','/keith-2015-sti.html':'keith-sti','/2019-sti-bcp-turbo-93-octane.html':'2019-sti'};
+  // General pages such as existing-order must never imply a make.
+  const vehicleForPage = new Map([
+    ['/audi-tuning.html','audi'], ['/honda-tuning.html','honda'],
+    ['/nissan-gtr-tuning.html','nissan'], ['/skyline-haltech-tuning.html','nissan'],
+    ['/volkswagen-tuning.html','volkswagen'], ['/ford-tuning.html','ford'],
+    ['/porsche-tuning.html','porsche'], ['/subaru-wrx-sti-tuning.html','subaru'],
+    ['/ej-wrx-sti-etuning.html','subaru'], ['/2015-2021-wrx-etuning.html','subaru'],
+    ['/2022-plus-wrx-etuning.html','subaru'], ['/atlas-wrx-tuning.html','subaru'],
+    ['/subaru-flex-fuel-startup-strategy.html','subaru'], ['/choosing-a-subaru-etuner.html','subaru'],
+    ['/hks-supercharged-brz.html','subaru']
+  ]);
+  const knownVehicles = new Set([...vehicleForPage.values(),...buildVehicles.values()]);
 
   function analyticsAllowedNow(){
     try {
@@ -494,15 +535,20 @@
         if(typeof old?.[k]==='string' && /^[a-zA-Z0-9_.-]{1,100}$/.test(old[k]))saved[k]=old[k];
       }
     } catch {}
-    // A new campaign replaces the previous set, even if content is missing.
-    if(['utm_source','utm_medium','utm_campaign','utm_content','gclid','gbraid','wbraid','oppref'].some(k=>query.has(k)))saved={};
-    const vehicle=vehicleForPage.get(location.pathname)||(/porsche/.test(location.pathname)?'porsche':/ford|focus|fiesta|raptor/.test(location.pathname)?'ford':/infiniti|q50|q60/.test(location.pathname)?'infiniti':/gr86|supra/.test(location.pathname)?'toyota':/wrx|sti|subaru|brz/.test(location.pathname)?'subaru':saved.vehicle);
-    if(vehicle&&saved.vehicle&&vehicle!==saved.vehicle)delete saved.build;
-    const a={...saved};
-    if(vehicle)a.vehicle=vehicle;
-    const build=sourceBuild||pageBuilds[location.pathname];
-    if(build)a.build=build;
-    for(const [k,v]of Object.entries(campaign))a[{campaign_source:'source',campaign_medium:'medium',campaign_name:'campaign',campaign_content:'content'}[k]]=v;
+    // A fresh campaign replaces the previous one, even without a creative.
+    if (!historyVisit && ['utm_source','utm_medium','utm_campaign','utm_content','gclid','gbraid','wbraid','oppref'].some(k=>query.has(k))) saved={};
+    if (!knownVehicles.has(saved.vehicle)) delete saved.vehicle;
+    if (!builds.has(saved.build)) delete saved.build;
+    const build = sourceBuild || pageBuilds.get(location.pathname);
+    const vehicle = buildVehicles.get(build) || vehicleForPage.get(location.pathname) ||
+      buildVehicles.get(saved.build) || saved.vehicle;
+    if (saved.build && buildVehicles.get(saved.build) !== vehicle) delete saved.build;
+    const a = {...saved};
+    if (vehicle) a.vehicle = vehicle;
+    if (build) a.build = build;
+    if (!historyVisit) {
+      for(const [k,v]of Object.entries(campaign))a[{campaign_source:'source',campaign_medium:'medium',campaign_name:'campaign',campaign_content:'content'}[k]]=v;
+    }
     if(a.source==='chatgpt' && a.medium==='paid' && !openAIMeasurementAllowed()){
       for(const k of ['source','medium','campaign','content'])delete a[k];
     }
@@ -661,7 +707,7 @@
 
     tag('consent', 'update', consentState());
 
-    if (started) { startAds(); window['ga-disable-' + id] = false; tag('config', id, {...page(), ...campaign, send_page_view:false, allow_google_signals:false, allow_ad_personalization_signals:false}); return; }
+    if (started) { startAds(); window['ga-disable-' + id] = false; tag('config', id, {...page(), ...(historyVisit ? {} : campaign), send_page_view:false, allow_google_signals:false, allow_ad_personalization_signals:false}); return; }
 
     started = true;
 

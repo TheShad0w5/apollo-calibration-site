@@ -136,6 +136,9 @@
     ads_device: /^(m|t|c)$/,
     ads_matchtype: /^(e|p|b|a)$/
   };
+  // A history entry is not a new ad click. Keep the latest eligible session labels.
+  let historyVisit = globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'back_forward';
+  globalThis.addEventListener?.('pageshow', e => { if (e?.persisted) historyVisit = true; });
   function inquiryAdDetails() {
     try {
       const excluded = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' ||
@@ -150,7 +153,7 @@
       }
       let saved = JSON.parse(sessionStorage.getItem(adDetailKey) || '{}');
       // Keep device, keyword and network labels with their original campaign.
-      if (['utm_source','utm_medium','utm_campaign','utm_content','gclid','gbraid','wbraid','oppref'].some(k=>query.has(k))) {
+      if (!historyVisit && ['utm_source','utm_medium','utm_campaign','utm_content','gclid','gbraid','wbraid','oppref'].some(k=>query.has(k))) {
         saved = {};
         if (query.get('utm_source') === 'google' && query.get('utm_medium') === 'cpc') {
           for (const name of Object.keys(adDetailRules)) saved[name] = query.get(name);
@@ -253,7 +256,7 @@
   window.va('beforeSend', event => {
     const url = new URL(event.url);
     const tags = new URLSearchParams();
-    let allowed=analyticsAllowed();
+    let allowed=!historyVisit && analyticsAllowed();
     if(url.searchParams.get('utm_source')==='chatgpt'&&url.searchParams.get('utm_medium')==='paid'){
       try{
         allowed=allowed&&localStorage.getItem('tbk-ad-measurement-choice')==='yes'&&
