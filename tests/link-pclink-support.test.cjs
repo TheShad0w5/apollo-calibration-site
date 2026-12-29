@@ -82,7 +82,7 @@ function intake(t,query){
   w.matchMedia=()=>({matches:false,addEventListener(){}});
   for (const script of doc.querySelectorAll('script[src]')) {
     const path=new URL(script.src).pathname;
-    if(['/ask-keith.js','/tune-intake.js','/finder-handoff.js','/site-journeys.js',
+    if(['/ask-keith.js','/tune-intake.js','/subaru-packages.js','/finder-handoff.js','/race-features.js','/site-journeys.js',
         '/tuning-inquiry.js','/setup-review.js'].includes(path)) w.eval(read(path));
   }
   return doc.getElementById('tune-intake');
@@ -110,10 +110,45 @@ test('quoted ECU work shows the form before shopping and preserves user edits', 
 });
 test('general, conflicting and build routes retain their own form layout',t=>{
   const pair='platform=Link%20ECU&service=diagnostic-support';
-  for(const query of ['service=diagnostic-support',pair+'&service=standalone',
+  for(const query of ['service=diagnostic-support&platform=',pair+'&service=standalone',
+    'service=diagnostic-support&finder=1','service=standalone-project&platform=Atlas',
+    'service=standalone-project&standalone_scope=flex','service=cobb&vehicle=BMW&vehicle=Toyota',
+    'service=cobb&vehicle=unknown','service=standalone-project&platform=Link%20ECU&platform=Link%20ECU',
+    'service=diagnostic-support&build=link-wrx','service=diagnostic-support&vehicle=Subaru',
     pair+'&platform=Emtron',pair+'&build=link-wrx',pair+'&equipment=check',
     'platform=Atlas&service=standalone','service=ap-single&platform=Link%20ECU']){
     const form=intake(t,query);
     assert.notEqual(form.lastElementChild,form.querySelector('.inquiry-purchase-path'),query);
+  }
+});
+test('direct review links from public pages show the inquiry first and never imply payment', t => {
+  const urls=new Set();
+  for(const m of read('/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)){
+    const route=new URL(m[1]).pathname;
+    const html=read(route.endsWith('/') ? route+'index.html':route);
+    for(const link of html.matchAll(/href="\/shop\.html\?([^"]+)#request"/g)){
+      const query=new URLSearchParams(link[1].replaceAll('&amp;','&'));
+      if(!query.has('build') && ['diagnostic-support','standalone-project','road','trackside-support','porsche','cobb'].includes(query.get('service'))) urls.add(query.toString());
+    }
+  }
+  assert.ok(urls.size>=18);
+  for(const query of urls) {
+    const params=new URLSearchParams(query), sku=params.get('service'),form=intake(t,query);
+    const doc=form.ownerDocument;
+    const title=doc.querySelector('#request > div > h2');
+    assert.match(title.previousElementSibling.textContent,/NO PAYMENT REQUIRED/,query);
+    assert.ok(form.lastElementChild.matches('.inquiry-purchase-path'),query);
+    const fields=form.elements;
+    assert.equal(fields.platform.value,params.get('platform')||(sku==='cobb'?'COBB Accessport':''),query);
+    assert.equal(fields.tuning_interest.disabled,false);
+    assert.ok(fields.tuning_interest.value,query);
+    assert.equal(form.querySelector('input[name=service]:enabled'),null);
+    if(sku==='standalone-project') assert.equal(form.querySelector('.inquiry-details').open,true);
+    for(const name of ['name','email','vehicle','message']) assert.equal(fields[name].value,'');
+    fields.message.value='Keep this message';
+    fields.tuning_interest.value='Help choosing';
+    fields.tuning_interest.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));
+    assert.equal(fields.message.value,'Keep this message');
+    assert.doesNotMatch(title.previousElementSibling.textContent,/NO PAYMENT REQUIRED/);
   }
 });
