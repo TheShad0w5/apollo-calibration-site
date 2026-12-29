@@ -7,11 +7,16 @@
 
   const params = new URLSearchParams(location.search);
   const one = key => params.getAll(key).length === 1 ? params.get(key) : '';
-  if (['finder', 'setup_review', 'hardware_option', 'vehicle', 'build'].some(key => params.has(key))) return;
+  // The handoff exists only after the finder has validated all four choices.
+  const fromFinder = form.querySelector('#finder-handoff');
+  if (params.has('finder') && !fromFinder) return;
+  if (['setup_review', 'hardware_option', 'standalone_scope', 'feature', 'build'].some(key => params.has(key))) return;
 
   const platform = form.elements.platform;
   const interest = form.elements.tuning_interest;
   const sku = one('service');
+  if (params.has('vehicle') && (sku !== 'cobb' || params.has('platform') ||
+      !['Subaru', 'Porsche', 'BMW', 'Mazda', 'Mitsubishi', 'Toyota'].includes(one('vehicle')))) return;
   const quoted = {
     'EcuFlash + RomRaider': ['Can I tune your Subaru?', 'Tell me your year, model and fuel. If you know the ECU, ROM ID or cable, include it. I’ll check support and confirm the scope and price before you buy equipment.'],
     'Atlas': ['Will Atlas work on your WRX?', 'Tell me your year, transmission, market and fuel. Include your adapter and Atlas version if known. I’ll check support and quote the work.'],
@@ -28,18 +33,31 @@
     /^ecutek-fa2(?:0|4)-(?:na|boosted-single|boosted-flex)$/.test(sku) &&
     form.querySelector('input[name=service]:enabled')?.value === sku &&
     platform?.value === 'EcuTek — BRZ / FR-S / 86 / GR86';
-  // A direct quote link already selects both fields. Keep them editable and
-  // avoid suggesting checkout before the visitor has described the work.
+  // Only show service-specific instructions when the intake actually selected
+  // the matching option. An article may intentionally leave the ECU open.
+  const ecus = ['Link ECU', 'Emtron', 'MoTeC', 'Haltech', 'MaxxECU', 'Standalone ECU / other'];
+  const namedECU = ecus.includes(kind) && platform?.value === kind;
+  const noPlatform = !params.has('platform') && !platform?.value;
+  const accessport = (!params.has('platform') || kind === 'COBB Accessport') &&
+    platform?.value === 'COBB Accessport';
+  const project = ['Request a project review', 'Tell me your engine, ECU, fuel and goals. I’ll confirm the scope and price before you commit.'];
   const scope = new Map([
-    ['diagnostic-support', ['ECU & datalog troubleshooting — individual quote',
+    ['diagnostic-support', [namedECU || noPlatform, 'ECU & datalog troubleshooting — individual quote',
       'Describe the problem', 'What happens, when did it start and what changed? Include the ECU model and mention any logs you have.']],
-    ['standalone', ['Standalone project / additional work — individual quote',
-      'Request a tune quote', 'Include your engine, ECU model, fuel and goals. I’ll review your setup before confirming a price.']]
+    ['standalone', [namedECU, 'Standalone project / additional work — individual quote',
+      'Request a tune quote', 'Include your engine, ECU model, fuel and goals. I’ll review your setup before confirming a price.']],
+    ['standalone-project', [namedECU || noPlatform, 'Standalone ECU tuning — project review', ...project]],
+    ['cobb', [accessport, 'COBB custom tuning — quote after setup review',
+      'Check COBB support', 'Include your year, model, engine, transmission and market. Add your Accessport model if you know it.']],
+    ['porsche', [accessport || noPlatform, 'Porsche tuning / project — quote after setup review',
+      'Tell me about your Porsche', 'Include the year, model, engine, ECU and what you want to change. I’ll check compatibility before quoting.']],
+    ['road', [noPlatform, 'Orange County road / dyno tuning — individual quote',
+      'Plan a tuning session', 'Tell me your city, preferred dates, vehicle and fuel. Include the dyno location if you have one in mind.']],
+    ['trackside-support', [noPlatform, 'Trackside / event support — individual quote',
+      'Plan trackside support', 'Share the event dates and location, your vehicle and ECU, and what you need help with. I’ll check availability.']]
   ]).get(sku);
-  const fromQuote = scope && !params.has('equipment') &&
-    ['Link ECU', 'Emtron', 'MoTeC', 'Haltech', 'MaxxECU', 'Standalone ECU / other'].includes(kind) &&
-    platform?.value === kind && interest?.value === scope[0];
-  if (!fromGuide && !fromKit && !fromQuote) return;
+  const fromQuote = scope?.[0] && !params.has('equipment') && interest?.value === scope[1];
+  if (!fromGuide && !fromKit && !fromQuote && !fromFinder) return;
 
   const title = document.querySelector('#request > div > h2');
   const label = title?.previousElementSibling;
@@ -49,7 +67,9 @@
   if (!platform || !interest || !title || !label || !description || !box || !intro) return;
 
   const selection = [platform.value, interest.value];
-  const [question, body] = fromQuote ? scope.slice(1) : fromKit ?
+  const finderCopy = fromFinder?.hasAttribute('data-standalone-review') ? project :
+    ['Check your setup', 'Include your exact year and model, modifications and goals. I’ll check compatibility and confirm the price before you pay.'];
+  const [question, body] = fromFinder ? finderCopy : fromQuote ? scope.slice(2) : fromKit ?
     ['What EcuTek gear do you need?', 'Tell me which interface and licenses you have, even if the answer is “none.” I’ll check what you can reuse and what you still need for this tune.'] : quoted[kind];
   const titleNodes = [label, title, description];
   const original = titleNodes.map(node => node.textContent);
@@ -58,16 +78,17 @@
   const initialIntro = intro.hidden;
 
   function refresh() {
-    const match = platform.value === selection[0] && interest.value === selection[1] &&
+    const match = (!fromFinder || fromFinder.isConnected) &&
+      (platform.value === selection[0] || (fromQuote && noPlatform)) && interest.value === selection[1] &&
       (!fromKit || form.querySelector('input[name=service]:enabled')?.value === sku);
     const copy = match ? ['SETUP REVIEW · NO PAYMENT REQUIRED', question, body] : original;
     titleNodes.forEach((node, index) => { node.textContent = copy[index]; });
     intro.hidden = match || initialIntro;
-    if (match) form.append(box);
+    if (match || fromFinder) form.append(box);
     else anchor.after(box);
   }
   // Clear only the suggested companion, never a shopper's own replacement.
-  let suggested = !fromQuote;
+  let suggested = fromGuide || fromKit;
   function dropSuggestion(event) {
     const other = event.target === interest ? platform : interest;
     const index = other === platform ? 0 : 1;
@@ -81,6 +102,7 @@
     refresh();
   }
   [interest, platform].forEach(field => field.addEventListener('change', dropSuggestion));
+  fromFinder?.querySelector('button')?.addEventListener('click', refresh, {once:true});
   // The package link fills both selects without firing a change event.
   document.addEventListener('click', event => {
     if (event.target.closest?.('[data-ecu-package]')) {
