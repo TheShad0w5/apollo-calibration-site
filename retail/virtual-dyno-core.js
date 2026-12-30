@@ -14,8 +14,11 @@ function parse(input){
  const match=(...patterns)=>names.findIndex(c=>patterns.some(p=>p.test(c)));
  const ix={time:match(/^time \(sec\)$/),rpm:match(/^rpm \(rpm\)$/,/^engine speed \(rpm\)$/),boost:match(/^boost \(psi\)$/,/^manifold rel pressure \(psi\)$/),load:match(/^calculated load \(g\/rev\)$/),maf:match(/^mass airflow corrected final \(g\/s\)$/),pedal:match(/^accel position \(%\)$/,/^accelerator pedal.*\(%\)$/),throttle:match(/^throttle pos(?:ition)? \(%\)$/),gear:match(/^gear position \(gear\)$/)};
  if(ix.boost<0||(ix.load<0&&ix.maf<0))throw Error('Log must include boost in psi and calculated load (g/rev) or corrected final mass airflow (g/s).');
- let platform=/\b20(?:2[2-9]|3[0-9])\s+(?:USDM|CDM|AUDM|ADM|EDM|JDM)\s+WRX\b/i.test(meta)?'FA24':/\b20(?:0\d|1\d|2[01])\s+\w+\s+WRX\b|\b(?:STI|BRZ|FR-S|GR86)\b/i.test(meta.split('[Reflash:')[0])?'unsupported':'unknown';
- if(platform==='FA24'&&/\b(?:CVT|SPT)\b/i.test(meta.split('[Reflash:')[0]))platform='unsupported';
+ const identity=meta.split(/\[\s*Reflash\s*:/i)[0],hasVehicle=/\b(?:19|20)\d{2}\s+(?:USDM|CDM|AUDM|ADM|EDM|JDM)\s+\w+/i.test(identity);
+ let platform='unknown';
+ if(/\b(?:STI|BRZ|FR-S|GR86|AT|CVT|SPT)\b/i.test(identity))platform='unsupported';
+ else if(/\b20(?:2[2-9]|3[0-9])\s+(?:USDM|CDM|AUDM|ADM|EDM|JDM)\s+WRX\s+MT\b/i.test(identity))platform='FA24';
+ else if(hasVehicle)platform='unsupported';
  let rows=[],source=ix.maf>=0?'Corrected final MAF (g/s)':'Calculated load × RPM / 60';if(lines.length-headerIndex-1>LIMITS.maxRows)throw Error('Too many rows. Choose an individual pull log.');
  for(let i=headerIndex+1;i<lines.length;i++){if(!lines[i].trim())continue;let fields=split(lines[i]);let n=k=>ix[k]<0||fields[ix[k]]==null||fields[ix[k]]===''?NaN:Number(fields[ix[k]]);let t=n('time'),rpm=n('rpm'),boost=n('boost'),load=n('load'),maf=ix.maf>=0?n('maf'):load*rpm/60; if(![t,rpm,boost,maf].every(finite)||t<0||rpm<0||rpm>10000||maf<0||maf>1000)continue;rows.push({t,rpm,boost,maf,load:maf*60/Math.max(rpm,1),pedal:n('pedal'),throttle:n('throttle'),gear:n('gear')});}
  if(rows.length<25)throw Error('Not enough valid log samples.');

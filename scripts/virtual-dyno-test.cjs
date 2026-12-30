@@ -11,6 +11,9 @@ const result=estimate(pulls[0]);assert.ok(result.ph.hp>360&&result.ph.hp<420);as
 for(const p of result.points)assert.ok(Math.abs(p.hp-p.tq*p.rpm/5252)<1e-7);
 assert.equal(parse(synthetic('2018 USDM WRX MT')).platform,'unsupported');
 assert.equal(parse(synthetic('2024 USDM WRX CVT')).platform,'unsupported');
+assert.equal(parse(synthetic('2024 USDM WRX AT')).platform,'unsupported');
+assert.equal(parse(synthetic('2018 USDM WRX MT [Reflash:2024 USDM WRX MT]')).platform,'unsupported');
+assert.equal(parse(synthetic('2024 USDM WRX MT STI')).platform,'unsupported');
 assert.equal(findPulls(parse(synthetic('2024 USDM WRX MT',20))).length,0);
 assert.equal(findPulls(parse(synthetic('2024 USDM WRX MT',100,0))).length,0);
 assert.throws(()=>parse('nothing here'));
