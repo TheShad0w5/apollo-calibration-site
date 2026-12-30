@@ -1889,7 +1889,7 @@
     {
       "file": "downloads/index.html",
       "forms": [],
-      "structuredData": [],
+      "structuredData": ["8fa4011ec8d05cef0d848e3ffa4aea7460cbfdaef5f5b07cced58fe7e78dab72"],
       "checkoutLinks": [],
       "ids": [
         "main",

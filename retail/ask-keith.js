@@ -456,9 +456,24 @@
   const copy=document.createElement('p');copy.textContent='Choose your tune and pay online. Use the form for questions or custom work.';
   const link=document.createElement('a');link.className='button';link.href='/shop.html#service-menu';link.textContent='Buy tuning online';
   const invoice=document.createElement('p');invoice.className='purchase-invoice-note';invoice.textContent='Have an invoice? Pay through its link to avoid a duplicate order.';
-  box.append(title,copy,link,invoice);form.prepend(box);
-  const field=form.querySelector('[name="tuning_interest"]');if(!field)return;
+  box.append(title,copy,link,invoice);
+  const field=form.querySelector('[name="tuning_interest"]');
+  if(!field){form.append(box);return;}
   const platform=location.pathname==='/shop.html'&&form.id==='tune-intake'?form.querySelector('[name="platform"]'):null;
+  // A bare shop form also serves in-page links to #request. Set its order
+  // once, independent of the initial hash and campaign parameters.
+  function questionFirst(){
+   if(!platform)return false;
+   const params=new URLSearchParams(location.search);
+   // Dedicated review, equipment and finder flows control their own layout.
+   if(['finder','setup_review','equipment','hardware_option','standalone_scope','feature','vehicle'].some(key=>params.has(key)))return false;
+   if(!params.has('build'))return !params.has('service')&&!params.has('platform');
+   // Only the validated project handoff above creates this reference.
+   return !!form.elements.build_source && params.getAll('build').length===1 &&
+    params.getAll('service').length<=1 && params.getAll('platform').length<=1 &&
+    [null,'standalone','standalone-project','cobb'].includes(params.get('service'));
+  }
+  if(questionFirst())form.append(box);else form.prepend(box);
   const conflict=id=>id?.startsWith('ap-')&&platform?.value&&platform.value!=='COBB Accessport';
   const update=()=>{
    const id=serviceIds[field.value.split(' — ')[0]];

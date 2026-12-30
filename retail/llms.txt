@@ -97,7 +97,8 @@ Last reviewed: December 19, 2026 (UTC). The service pages and policies remain th
 
 ## Preparation and policies
 
-- [Downloads](https://www.tunedbykeith.com/downloads/): Customer preparation guides, readiness checklist and the Accessport startup image; private calibration files remain on the customer order page.
+- [Tuning guides by vehicle](https://www.tunedbykeith.com/downloads/#vehicle-guides) includes the EJ and FA20 remote tuning PDFs, FA24 Accessport web guide and EcuTek guide for the BRZ, FR-S, 86 and GR86.
+- [Before your session](https://www.tunedbykeith.com/downloads/#session-guides) provides the vehicle checklist, Subaru datalogging guide and e-tuning process PDFs. Calibration files stay on the private order page.
 
 - [Prepare for tuning](https://www.tunedbykeith.com/prepare-for-tuning-consultation.html): Mechanical readiness, logging and downloadable customer guides.
 - [Subaru datalogging guide](https://www.tunedbykeith.com/downloads/subaru-datalogging-guide.pdf): PDF reference; requested channels depend on the specific setup.
