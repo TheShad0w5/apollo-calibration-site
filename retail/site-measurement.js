@@ -132,14 +132,24 @@
 
     const query = new URLSearchParams(location.search);
 
-    // A new paid campaign must never inherit another click reference.
-    if (query.has('gclid') || query.has('gbraid') || query.has('wbraid') ||
-        (query.has('utm_source') && (query.get('utm_source') !== 'chatgpt' ||
-         query.get('utm_medium') !== 'paid' || !query.has('oppref')))) {
+    // Match attribution() on what constitutes a new campaign. An ordinary
+    // internal link or confirmation URL must preserve an eligible reference.
+    const labels = ['utm_source','utm_medium','utm_campaign','utm_content'];
+    const hasLabels = labels.some(k => query.has(k));
+    const hasGoogleClick = ['gclid','gbraid','wbraid'].some(k => query.has(k));
+    if (!query.has('oppref') && !hasLabels && !hasGoogleClick) {
+      savedOpenAIClick();
+      return;
+    }
+    // A lone reference is valid. Never choose between duplicate values or
+    // attach a previous click to another campaign's incomplete tags.
+    const taggedChannel = query.has('utm_source') || query.has('utm_medium');
+    if (hasGoogleClick || query.getAll('oppref').length !== 1 ||
+        labels.some(k => query.getAll(k).length > 1) ||
+        (taggedChannel && (query.get('utm_source') !== 'chatgpt' || query.get('utm_medium') !== 'paid'))) {
       clearOpenAIMeasurement();
       return;
     }
-    if (!query.has('oppref')) { savedOpenAIClick(); return; }
 
     const click = query.get('oppref') || '';
 
