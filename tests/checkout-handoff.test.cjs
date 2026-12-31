@@ -44,6 +44,7 @@ function page(t,options={}){
   w.eval(script.replace('location.assign(url.href)','window.navigate(url.href)'));
   if(!options.gpc)w.document.querySelector('[data-choice="'+(options.choice||'yes')+'"]').click();
   const link=w.document.querySelector('a[data-checkout-service="ap-single"]');
+  if(options.href)link.href=options.href;
   const events=name=>w.dataLayer.filter(row=>row[0]==='event'&&row[1]===name).map(row=>row[2]);
   const click=async()=>{
     // Catch native clicks if the analytics handler deliberately leaves them alone.
@@ -54,7 +55,7 @@ function page(t,options={}){
     if(options.double)link.click();
     await new Promise(resolve=>setImmediate(resolve));
     assert.equal(navigations.length,1);
-    assert.equal(navigations[0].pathname,'/checkout');
+    assert.equal(navigations[0].pathname,options.href?new URL(options.href,w.location.href).pathname:'/checkout');
     assert.equal(navigations[0].hash,'#setup');
     assert.equal(navigations[0].searchParams.get('service'),'ap-single');
     for(const name of ['purchase','conversion','inquiry_confirmation'])assert.equal(events(name).length,0);
@@ -102,3 +103,33 @@ test('optional qualified-lead preparation shares the time budget and never repor
   }
 });
 
+
+
+test('canonical order host and legacy worker both receive consented measurement without losing service or referral',async t=>{
+  for(const host of ['orders.tunedbykeith.com','tbk-store-production.keith-787.workers.dev']){
+    for(const path of ['/shop','/ecutek']){
+      const href='https://'+host+path+'?service=ap-single&referral=awdtuning-qr#setup';
+      const {events,requests,click}=page(t,{choice:'ads',href});
+      const params=await click();
+      assert.equal(params.get('tbk_measure'),token);
+      assert.equal(params.get('referral'),'awdtuning-qr');
+      assert.equal(requests[0].body.ad_measurement,true);
+      assert.deepEqual(events('begin_checkout').map(e=>e.handoff_status),['ready']);
+    }
+  }
+});
+test('direct order links respect consent and lookalike hosts never receive tracking',async t=>{
+  const href='https://orders.tunedbykeith.com/shop?service=ap-single&tbk_measure='+token+'&tbk_consent=1#setup';
+  for(const config of [{choice:'no'},{gpc:true},{query:'&tbk_owner=1'},{query:'&tbk_test=1'}]){
+    const {events,requests,click}=page(t,{...config,href});
+    const params=await click();
+    assert.equal(params.has('tbk_measure'),false);
+    assert.equal(params.has('tbk_consent'),false);
+    assert.equal(events('begin_checkout').length,0);
+    assert.equal(requests.length,0);
+  }
+  const {events,requests,click}=page(t,{choice:'ads',href:'https://orders.tunedbykeith.com.example.com/shop?service=ap-single#setup'});
+  assert.equal((await click()).has('tbk_measure'),false);
+  assert.equal(requests.length,0);
+  assert.equal(events('begin_checkout').length,0);
+});

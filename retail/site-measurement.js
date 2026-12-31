@@ -1010,7 +1010,10 @@
 
     const channel = url.protocol === 'mailto:' ? 'email' : url.protocol === 'tel:' ? 'phone' : url.protocol === 'sms:' ? 'sms' : url.hostname === 'wa.me' ? 'whatsapp' : url.hostname === 'calendar.google.com' ? 'booking' : '';
 
-    const checkout = (url.origin===location.origin && ['/tune','/tune/','/checkout'].includes(url.pathname)) || (url.hostname==='tbk-store-production.keith-787.workers.dev'&&['/shop','/ecutek'].includes(url.pathname));
+    // Recognize the canonical order domain as well as the legacy Worker.
+    // Exact HTTPS origins only; never attach an anonymous context to other hosts.
+    const checkout = (url.origin===location.origin && ['/tune','/tune/','/checkout','/checkout/'].includes(url.pathname)) ||
+      (['https://orders.tunedbykeith.com','https://tbk-store-production.keith-787.workers.dev'].includes(url.origin)&&['/shop','/ecutek'].includes(url.pathname));
 
     const sameTab=checkout && e.button===0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey &&
       (!link.target || link.target.toLowerCase()==='_self') && !link.hasAttribute('download');
@@ -1036,7 +1039,7 @@
     // A handoff is checkout intent only. Add one coarse status to the existing
     // event, never a token or a purchase. Only the server can verify payment.
     const reportCheckout=status=>event('begin_checkout',{
-      service_id:url.searchParams.get('service')||'unspecified',destination_path:'/shop',
+      service_id:url.searchParams.get('service')||'unspecified',destination_path:url.pathname==='/ecutek'?'/ecutek':'/shop',
       ...(status?{handoff_status:status}:{})
     });
     if(sameTab&&purchaseGranted()){
