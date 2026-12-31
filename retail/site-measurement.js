@@ -626,9 +626,13 @@
     return results.every(Boolean);
   }
 
-  async function purchaseContext(){
+  async function purchaseContext(outcome={}){
 
     if(!purchaseGranted())return null;
+    // Keep the original 700 ms tag limit and 1600 ms combined budget. A fast
+    // ID lookup leaves more time for the cross-origin preflight and POST.
+    const deadline=performance.now()+1600;
+    outcome.status='ids_unavailable';
 
     const get=name=>new Promise(resolve=>{let done=false;const finish=value=>{if(!done){done=true;resolve(value);}};setTimeout(()=>finish(null),700);tag('get',id,name,finish);});
 
@@ -639,9 +643,12 @@
     try{
 
       const ad_measurement=purchaseAdsGranted();
-      const r=await fetch(contextEndpoint(ad_measurement),{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({analytics:true,ad_measurement,ad_measurement_version:ad_measurement?'purchase-ads-v1':undefined,version:'purchase-v1',client_id:String(client_id),session_id:String(session_id),is_test:false,is_owner:false,privacy_signal:false}),signal:measurementDeadline(900)});
-
-      if(!r.ok)return null;const data=await r.json();if(!/^[a-f0-9]{64}$/.test(data.token||''))return null;
+      const remaining=Math.floor(deadline-performance.now());
+      if(remaining<1){outcome.status='timeout';return null;}
+      outcome.status='unavailable';
+      const r=await fetch(contextEndpoint(ad_measurement),{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({analytics:true,ad_measurement,ad_measurement_version:ad_measurement?'purchase-ads-v1':undefined,version:'purchase-v1',client_id:String(client_id),session_id:String(session_id),is_test:false,is_owner:false,privacy_signal:false}),signal:measurementDeadline(remaining)});
+      if(!r.ok){outcome.status='rejected';return null;}
+      const data=await r.json();if(!/^[a-f0-9]{64}$/.test(data.token||''))return null;
 
       try{sessionStorage.setItem(purchaseTokensKey,JSON.stringify([...savedPurchaseTokens(),data.token].slice(-16)));}catch{}
 
@@ -652,7 +659,10 @@
       }
       return data.token;
 
-    }catch{return null;}
+    }catch(error){
+      if(error?.name==='TimeoutError'||error?.name==='AbortError')outcome.status='timeout';
+      return null;
+    }
 
   }
 
@@ -1011,21 +1021,32 @@
 
       link.href=url.href;
 
-      event('begin_checkout',{service_id:url.searchParams.get('service')||'unspecified',destination_path:'/shop'});
-
     }
 
+    // A handoff is checkout intent only. Add one coarse status to the existing
+    // event, never a token or a purchase. Only the server can verify payment.
+    const reportCheckout=status=>event('begin_checkout',{
+      service_id:url.searchParams.get('service')||'unspecified',destination_path:'/shop',
+      ...(status?{handoff_status:status}:{})
+    });
     if(sameTab&&purchaseGranted()){
       checkoutPending=true;
 
       e.preventDefault();
-      const token=await purchaseContext().catch(()=>null);
-      if(token&&purchaseGranted())url.searchParams.set('tbk_measure',token);
-      trimCheckout(url);
-      try{location.assign(url.href);}finally{checkoutPending=false;}
+      try{
+        const outcome={};
+        const token=await purchaseContext(outcome).catch(()=>null);
+        if(token&&purchaseGranted())url.searchParams.set('tbk_measure',token);
+        trimCheckout(url);
+        if(purchaseGranted())reportCheckout(url.searchParams.has('tbk_measure')?'ready':outcome.status||'unavailable');
+      }finally{
+        checkoutPending=false;
+        location.assign(url.href);
+      }
       return;
 
     }
+    if(checkout&&analyticsAllowedNow())reportCheckout();
 
     // Only the public referral guide. These are navigation events, never sales or leads.
     if (location.pathname === '/referrals.html' && !e.defaultPrevented && e.button === 0 &&

@@ -40,4 +40,50 @@ if(['haltech','link','motec','emtron','maxxecu','standalone'].includes(brand)){
  const detail={ecu,job:params.get('finder_job'),fuel:params.get('finder_fuel')};
  form.dispatchEvent?.(new CustomEvent('tbk-standalone-finder',{detail}));
 }
+// The intake owns paired standalone suggestions. Other finder routes leave
+// the service and platform blank until the shopper chooses.
+const platform=form.elements?.platform,interest=form.elements?.tuning_interest;
+if(!platform||!interest)return;
+const paired=section.hasAttribute('data-standalone-review');
+const originalService=paired?interest.value:'';
+const originalPlatform=paired?platform.value:({
+ atlas:'Atlas',ecutek:'EcuTek — BRZ / FR-S / 86 / GR86',other:'Help choosing'
+}[brand]||labels.platform[brand]);
+const name=field.name;
+let superseded=false;
+function reconcile(){
+ if(superseded||!section.isConnected||!field.name)return;
+ // The standalone handler already removes unedited suggestions. If notes
+ // were appended before switching, protect those without keeping stale lines.
+ if(paired&&field.value===field.defaultValue)return;
+ const changedPlatform=platform.value&&platform.value!==originalPlatform;
+ const changedService=interest.value&&interest.value!==originalService&&interest.value!=='Help choosing';
+ if(!changedPlatform&&!changedService)return;
+ superseded=true;
+ // Remove the generated lines even if someone appended their own notes.
+ // Never clear a line they rewrote or their other inquiry inputs.
+ const kept=field.value.split('\n').filter(line=>!lines.includes(line)).join('\n');
+ if(kept===field.value)return;
+ field.value=kept;
+ field.defaultValue='';
+ note.setAttribute('role','status');
+ note.textContent='The earlier finder suggestions were cleared. Any notes you add here will go with your current choices.';
+ if(!field.value.trim()){
+  field.removeAttribute('name');
+  field.addEventListener('input',()=>{field.name=name;},{once:true});
+ }
+}
+for(const control of [platform,interest])control.addEventListener('change',reconcile);
+// Shop shortcuts set both selects directly. Also check restored form values
+// before the intake serializes them on submit.
+document.addEventListener('click',event=>{
+ if(event.target.closest?.('[data-ecu-package],[data-open-source],[data-etune],[data-base-map]'))reconcile();
+});
+form.addEventListener('submit',()=>{
+ if(section.hasAttribute('data-standalone-review')){
+  const changed=platform.value!==originalPlatform?platform:interest.value!==originalService?interest:null;
+  changed?.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ reconcile();
+},true);
 })();
