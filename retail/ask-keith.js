@@ -313,7 +313,7 @@
  // Reuse that request instead of initializing measurement twice.
  if (document.querySelector('script[src^="/site-measurement.js"]')) return;
  const script = document.createElement('script');
- script.src = '/site-measurement.js?v=20261230-handoff'; script.defer = true;
+ script.src = '/site-measurement.js?v=20261231-source'; script.defer = true;
  document.head.append(script);
 })();
 

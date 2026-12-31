@@ -23,6 +23,78 @@ function fixture(options = {}) {
   const next={value:''};const form={id:'inquiry-form',querySelector:q=>q.includes('_next')?next:null};
   return {ctx,next,form,pixels,advance:ms=>now+=ms,call:(fn)=>vm.runInContext(fn,ctx)};
 }
+// Navigate and consume a synthetic saved receipt in the existing offline fixture.
+function land(f, search) {
+  f.ctx.location.search = search;
+  f.call('captureOpenAIClick()');
+}
+function prepareReceipt(f) {
+  f.call("recordSavedSubaruLead({detail:{inquiryId:'receipt-123',formId:'inquiry-form',openAIAtSave:true}})");
+}
+function confirm(f) {
+  f.ctx.location.pathname=f.ctx.inquiryReturnPath;
+  f.ctx.testQuery=new URLSearchParams('subaru_inquiry_receipt=receipt-123');
+  land(f,'?subaru_inquiry_receipt=receipt-123');
+  f.call('reportSubaruLead()');
+  f.call('reportSubaruLead()');
+}
+const paid='?utm_source=chatgpt&utm_medium=paid&utm_campaign=tbk_subaru_setup_review&utm_content=fa20_experience&oppref=first';
+for(const [reason,queries] of [
+  ['a new campaign without its own reference', [
+    '?utm_medium=cpc&utm_campaign=other','?utm_campaign=other','?utm_content=new',
+    '?utm_source=chatgpt&utm_medium=paid','?gclid=other','?gbraid=other','?wbraid=other'
+  ]],
+  ['conflicting or repeated campaign fields', [
+    '?oppref=one&oppref=two','?oppref=first&oppref=first','?oppref=one&utm_medium=cpc',
+    '?oppref=one&utm_source=chatgpt',paid+'&utm_source=google',paid+'&utm_medium=cpc',
+    paid+'&utm_campaign=other',paid+'&utm_content=other',paid+'&gclid=other'
+  ]]
+]){
+  test(reason+' cannot inherit ChatGPT credit on a later inquiry',()=>{
+    for(const search of queries){
+      const f=fixture();
+      land(f,paid);
+      prepareReceipt(f);
+      assert.ok(f.ctx.sessionStorage.getItem('pending'));
+      land(f,search);
+      assert.equal(f.ctx.sessionStorage.getItem('click'),null,search);
+      assert.equal(f.ctx.sessionStorage.getItem('pending'),null,search);
+      land(f,'?setup_review=wrx');
+      prepareReceipt(f);
+      confirm(f);
+      assert.equal(f.pixels.length,0,search);
+    }
+  });
+}
+test('an unambiguous reference survives a revisit and neutral navigation without renewing expiry',()=>{
+  for(const first of [paid,'?oppref=first']){
+    const f=fixture();
+    land(f,first);
+    const stored=f.ctx.sessionStorage.getItem('click');
+    f.advance(5000);
+    land(f,first);
+    assert.equal(f.ctx.sessionStorage.getItem('click'),stored);
+    land(f,'?build=james-wrx');
+    prepareReceipt(f);
+    assert.equal(f.pixels.length,0);
+    confirm(f);
+    assert.equal(f.pixels.length,1);
+    assert.equal(new URL(f.pixels[0].src).searchParams.get('oppref'),'first');
+  }
+});
+test('history restores do not invalidate a current click, and ad withdrawal still prevents credit',()=>{
+  for(const withdraw of [true,false]){
+    const f=fixture();
+    land(f,paid);
+    f.call('historyVisit=true');
+    land(f,'?utm_campaign=old');
+    f.call('historyVisit=false');
+    prepareReceipt(f);
+    if(withdraw)f.ctx.localStorage.setItem('ads','no');
+    confirm(f);
+    assert.equal(f.pixels.length,withdraw?0:1);
+  }
+});
 test('consented click survives another page and return without URL reference',()=>{
  const f=fixture();f.call('captureOpenAIClick()');f.ctx.location.search='';f.ctx.location.pathname='/2022-plus-wrx-etuning.html';f.call('captureOpenAIClick()');
  f.ctx.location.pathname=f.ctx.subaruPath;f.ctx.form=f.form;f.call("recordSavedSubaruLead({detail:{inquiryId:'receipt-123',formId:form.id}})");assert.equal(JSON.parse(f.ctx.sessionStorage.getItem('pending')).click,'real-click-abc');assert.equal(JSON.parse(f.ctx.sessionStorage.getItem('pending')).eventId,'receipt-123');
