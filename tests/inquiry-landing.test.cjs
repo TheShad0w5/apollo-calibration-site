@@ -9,8 +9,8 @@ const query = '?utm_source=youtube&utm_medium=organic_social&utm_campaign=tbk_re
 const script = read('ask-keith.js');
 const measure = read('site-measurement.js');
 
-function visit(t, file, url, previous, mode) {
-  const {window:w} = new JSDOM(read(file), {url:origin + url,runScripts:'outside-only'});
+function visit(t, file, url, previous, mode, referrer) {
+  const {window:w} = new JSDOM(read(file), {url:origin + url,runScripts:'outside-only',referrer});
   t.after(() => w.close());
   if (previous) {
     for (const key of ['sessionStorage','localStorage']) {
@@ -69,6 +69,18 @@ test('unknown or injected landing paths cannot replace the first known page',t=>
   first.sessionStorage.setItem('tbk-journey', JSON.stringify({landing_page:'/referrals.html?code=PRIVATE'}));
   const shop=visit(t,'shop.html','/shop.html',first);
   assert.equal(snapshot(shop).get('landing_page'),'/shop.html');
+});
+test('the dyno handoff only retains a consented same-origin path and respects earlier landings',t=>{
+  const referrer = origin+'/virtual-dyno.html?file=PRIVATE';
+  const accepted = visit(t,'shop.html','/shop.html',null,'yes',referrer);
+  assert.equal(snapshot(accepted).get('landing_page'),'/virtual-dyno.html');
+  assert.doesNotMatch(accepted.sessionStorage.getItem('tbk-journey'),/PRIVATE/);
+  const denied = visit(t,'shop.html','/shop.html',null,'no',referrer);
+  assert.equal(snapshot(denied).has('landing_page'),false);
+  const foreign = visit(t,'shop.html','/shop.html',null,'yes','https://example.org/virtual-dyno.html');
+  assert.equal(snapshot(foreign).get('landing_page'),'/shop.html');
+  const earlier = visit(t,'shop.html','/shop.html',foreign,undefined,referrer);
+  assert.equal(snapshot(earlier).get('landing_page'),'/shop.html');
 });
 test('all sitemap paths have been reviewed for landing page attribution',()=>{
   const known = new Set(JSON.parse(script.match(/const knownPages = new Set\((\[.*?\])\);/)[1]));

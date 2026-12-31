@@ -97,6 +97,7 @@ Last reviewed: December 19, 2026 (UTC). The service pages and policies remain th
 
 ## Preparation and policies
 
+- [Virtual Dyno beta](https://www.tunedbykeith.com/virtual-dyno.html) estimates power and torque from manual 2022+ Subaru WRX FA24 COBB Accessport CSV logs in the browser. A synthetic example is available. Results are estimates, not measured dyno runs.
 - [Tuning guides by vehicle](https://www.tunedbykeith.com/downloads/#vehicle-guides) includes the EJ and FA20 remote tuning PDFs, FA24 Accessport web guide and EcuTek guide for the BRZ, FR-S, 86 and GR86.
 - [Before your session](https://www.tunedbykeith.com/downloads/#session-guides) provides the vehicle checklist, Subaru datalogging guide and e-tuning process PDFs. Calibration files stay on the private order page.
 

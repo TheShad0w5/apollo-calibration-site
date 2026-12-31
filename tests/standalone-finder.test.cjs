@@ -131,3 +131,76 @@ test('ordinary finder choices stay editable without standalone suggestions',t=>{
  assert.match(explicit.fields.tuning_interest.value,/startup map/);
  assert.equal(explicit.fields.platform.value,'Link ECU');
 });
+
+test('switching platforms drops untouched finder suggestions on every route',async t=>{
+ const {readInquiry}=await import('../worker/inquiries.mjs');
+ for(const id of ['atlas','ap','ecutek','flashpro','kpro','s300','other',...Object.keys(platforms)]){
+  const x=visit(t,query(id,'new','single').replace('=ej','=va'));
+  const target=id==='link'?'Haltech':'Link ECU';
+  const message='Please review my setup.';
+  for(const [key,value] of Object.entries({name:'Demo',email:'demo@example.com',vehicle:'2016 WRX',message}))x.fields[key].value=value;
+  assert(x.data().has('service_finder_selections'),id);
+  x.change('platform',target);
+  x.change('tuning_interest','Standalone ECU tuning — project review');
+  assert(x.form.checkValidity(),id);
+  assert.equal(x.data().has('service_finder_selections'),false,id);
+  const parsed=readInquiry(new URLSearchParams(x.data()));
+  assert.equal(parsed.platform,target,id);
+  assert.equal(parsed.message,message,id);
+  assert(!parsed.service_finder_selections,id);
+  x.edit('Customer notes about the updated ECU.');
+  assert.equal(x.data().get('service_finder_selections'),'Customer notes about the updated ECU.',id);
+ }
+});
+
+test('matching platform keeps the handoff and changing it keeps only customer edits',t=>{
+ for(const [id,label] of Object.entries({atlas:'Atlas',ap:'COBB Accessport',ecutek:'EcuTek — BRZ / FR-S / 86 / GR86',flashpro:'Hondata FlashPro',kpro:'Hondata KPro',s300:'Hondata s300',other:'Help choosing'})){
+  const x=visit(t,query(id));
+  const original=x.text.value;
+  x.change('platform',label);
+  assert.equal(x.data().get('service_finder_selections'),original,id);
+  x.edit(original+'\nKeep my note');
+  x.change('platform','Link ECU');
+  assert.equal(x.data().get('service_finder_selections'),'Keep my note',id);
+  x.change('platform',label);
+  assert.equal(x.data().get('service_finder_selections'),'Keep my note',id);
+  x.remove();
+  assert.equal(x.data().has('service_finder_selections'),false,id);
+ }
+});
+
+test('non-standalone service edits and shortcuts supersede the older finder route',t=>{
+ const x=visit(t,query('atlas'));
+ x.change('tuning_interest','Standalone ECU tuning — project review');
+ assert.equal(x.data().has('service_finder_selections'),false);
+ const y=visit(t,query('flashpro'));
+ const link=y.form.ownerDocument.querySelector('[data-ecu-package]');
+ link.addEventListener('click',e=>e.preventDefault(),{once:true});
+ link.click();
+ assert.equal(y.data().has('service_finder_selections'),false);
+ assert.match(y.fields.tuning_interest.value,/ECU sales/);
+});
+
+test('a note appended before a standalone ECU change survives without the old platform',t=>{
+ const x=visit(t,query('haltech'));
+ x.edit(x.text.value+'\nKeep the current wire harness.');
+ x.change('platform','Link ECU');
+ assert.equal(x.data().get('service_finder_selections'),'Keep the current wire harness.');
+});
+
+test('before serialization check choices restored without a change event',t=>{
+ for(const id of ['haltech','atlas']){
+  const x=visit(t,query(id));
+  x.fields.platform.value='Link ECU';
+  const w=x.form.ownerDocument.defaultView;
+  let fields;
+  x.form.addEventListener('submit',event=>{
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   fields=x.data();
+  },{capture:true});
+  x.form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  assert.equal(fields.get('platform'),'Link ECU',id);
+  assert.equal(fields.has('service_finder_selections'),false,id);
+ }
+});
